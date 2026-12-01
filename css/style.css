@@ -1,18 +1,21 @@
-:root{--bg:#f5f5f2;--s1:#fff;--ink:#111;--ink2:#555;--ink3:#7a7a7a;--line:#e6e6e6;--axis:#c4c4c4;--ring:rgba(0,0,0,.09);
---Hijau:#1a9b3a;--Amber:#e0a10f;--Merah:#d23a3b;--Abu:#9a9a9a;--acc:#2a5bd7;--acc2:#c9d7f8}
-@media (prefers-color-scheme:dark){:root{--bg:#111;--s1:#1a1a1a;--ink:#f1f1f1;--ink2:#bbb;--ink3:#8e8e8e;--line:#2e2e2e;--axis:#474747;--ring:rgba(255,255,255,.1);--acc:#7fa2ff;--acc2:#2e3d66}}
+:root{
+/* IFRC brand: primer = merah, navy, putih, hitam */
+--ifrc-red:#F5333F;--ifrc-navy:#011E41;--ifrc-black:#333132;--ifrc-white:#FFFFFF;
+--bg:#F4F5F7;--s1:#FFFFFF;--ink:#333132;--ink2:#5B5A5C;--ink3:#8A898B;--line:#E4E6EA;--axis:#C4C8CF;--ring:rgba(1,30,65,.10);
+--Merah:#F5333F;--Amber:#F2A33A;--Hijau:#2E9E5B;--Abu:#9AA1AB;--acc:#011E41;--acc2:#C8D2E0}
+@media (prefers-color-scheme:dark){:root{--bg:#0B1524;--s1:#13213A;--ink:#F1F2F4;--ink2:#B9C0CC;--ink3:#8692A6;--line:#24344F;--axis:#3A4C6B;--ring:rgba(255,255,255,.10);--acc:#9DB4D6;--acc2:#2A3F63}}
 *{box-sizing:border-box}html,body{margin:0}
 body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-.top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 20px;background:var(--s1);border-bottom:1px solid var(--ring)}
-.brand{display:flex;flex-direction:column;line-height:1.15}.brand b{font-size:16px}.brand span{font-size:12px;color:var(--ink2)}
+.top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 20px;background:var(--ifrc-navy);color:#fff;border-bottom:3px solid var(--ifrc-red)}
+.brand{display:flex;flex-direction:column;line-height:1.15}.brand b{font-size:16px}.brand span{font-size:12px;color:#C8D2E0}
 nav{display:flex;gap:4px;flex-wrap:wrap}
-nav button{font:inherit;border:0;background:none;color:var(--ink2);padding:7px 11px;border-radius:8px;cursor:pointer}
-nav button.on{background:var(--ink);color:var(--s1)}nav button:hover:not(.on){background:var(--line)}
+nav button{font:inherit;border:0;background:none;color:#DCE3EE;padding:7px 11px;border-radius:8px;cursor:pointer}
+nav button.on{background:var(--ifrc-red);color:#fff}nav button:hover:not(.on){background:rgba(255,255,255,.12)}
 .tools{margin-left:auto;display:flex;gap:8px}
 select,input,.tools button{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--axis);border-radius:8px;background:var(--s1);color:var(--ink)}
 .tools button{cursor:pointer;min-width:34px}
 main{padding:16px 20px 40px;max-width:1400px;margin:0 auto}
-h2{font-size:15px;margin:26px 0 10px}
+h2{font-size:15px;margin:26px 0 10px;color:var(--acc);padding-left:8px;border-left:3px solid var(--ifrc-red)}
 .status{color:var(--ink2);font-size:13px;margin:0 0 10px}.status.err{color:var(--Merah)}
 .view{display:none}.view.on{display:block}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
@@ -21,11 +24,11 @@ h2{font-size:15px;margin:26px 0 10px}
 .tile.Merah .v{color:var(--Merah)}.tile.Amber .v{color:var(--Amber)}.tile.Hijau .v{color:var(--Hijau)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .card{background:var(--s1);border:1px solid var(--ring);border-radius:12px;padding:12px 14px}
-.card b{display:block}.card .sub{font-size:12px;color:var(--ink2)}.card .row{display:flex;justify-content:space-between;font-size:12px;margin-top:6px}
+.card{border-top:3px solid var(--acc)}.card b{display:block;color:var(--acc)}.card .sub{font-size:12px;color:var(--ink2)}.card .row{display:flex;justify-content:space-between;font-size:12px;margin-top:6px}
 .tablewrap{overflow:auto;background:var(--s1);border:1px solid var(--ring);border-radius:12px;max-height:70vh}
 table{border-collapse:collapse;width:100%;font-size:13px}
 th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{position:sticky;top:0;background:var(--s1);font-weight:600;color:var(--ink2);white-space:nowrap;cursor:pointer}
+th{position:sticky;top:0;background:var(--acc2);font-weight:600;color:var(--acc);white-space:nowrap;cursor:pointer}
 td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td.date{white-space:nowrap}
 .pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;color:#fff;background:var(--Abu)}
 .pill.Merah{background:var(--Merah)}.pill.Amber{background:var(--Amber);color:#111}.pill.Hijau{background:var(--Hijau)}
