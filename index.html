@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DRM Dashboard – CCD Jakarta</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><b>DRM Dashboard</b><span>CCD Jakarta · sumber: Google Sheet</span></div>
+    <nav id="nav">
+      <button data-view="ringkasan" class="on">Ringkasan</button>
+      <button data-view="gantt">Gantt</button>
+      <button data-view="item">Semua item</button>
+    </nav>
+    <div class="tools">
+      <select id="fOps"><option value="">Semua operasi</option></select>
+      <button id="btnReload" title="Muat ulang data">↻</button>
+    </div>
+  </header>
+
+  <main>
+    <p id="status" class="status">Memuat data…</p>
+
+    <section id="view-ringkasan" class="view on">
+      <div id="kpi" class="kpi"></div>
+      <h2>Perlu perhatian (Merah &amp; Amber)</h2>
+      <div class="tablewrap"><table id="tblAlert"></table></div>
+      <h2>Operasi</h2>
+      <div id="opsCards" class="cards"></div>
+    </section>
+
+    <section id="view-gantt" class="view">
+      <div class="legend">
+        <span><i class="sw ops"></i>Periode operasi</span>
+        <span><i class="sw Merah"></i>Merah</span>
+        <span><i class="sw Amber"></i>Amber</span>
+        <span><i class="sw Hijau"></i>Hijau</span>
+        <span><i class="sw Abu-abu"></i>Selesai / tanpa tanggal</span>
+        <span><i class="today-sw"></i>Hari ini</span>
+      </div>
+      <div id="gantt" class="gantt"></div>
+    </section>
+
+    <section id="view-item" class="view">
+      <div class="filters">
+        <select id="fTab"><option value="">Semua tab</option></select>
+        <select id="fRag"><option value="">Semua RAG</option></select>
+        <input id="fCari" type="search" placeholder="Cari uraian, PIC, status…">
+      </div>
+      <div class="tablewrap"><table id="tblItem"></table></div>
+    </section>
+  </main>
+
+  <footer id="foot"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

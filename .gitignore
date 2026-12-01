@@ -1,0 +1,11 @@
+# Jangan pernah commit data atau dokumen kerja ke repo publik ini
+*.xlsx
+*.xls
+*.csv
+*.docx
+*.pdf
+data/
+.env
+.DS_Store
+Thumbs.db
+desktop.ini
