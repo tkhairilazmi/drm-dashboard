@@ -85,6 +85,7 @@
 
     const alert = g.filter(r => r.Level_RAG === "Merah" || r.Level_RAG === "Amber")
       .sort((a, b) => (toDate(a.Tanggal) || 0) - (toDate(b.Tanggal) || 0));
+    renderAlertChart(alert);
     $("#tblAlert").innerHTML = table(alert, ["Level_RAG", "Tanggal", "Kode_operasi", "Tab", "Jenis", "Uraian", "PIC_peran", "Status"]);
 
     $("#opsCards").innerHTML = ops.map(o => {
@@ -97,6 +98,53 @@
         <div class="row"><span>${fmtDate(toDate(o.Tanggal_mulai))} – ${fmtDate(end)}</span><span>${sisa == null ? "" : sisa >= 0 ? sisa + " hari lagi" : "lewat " + -sisa + " hari"}</span></div>
         <div class="row"><span>Budget CHF ${fmtNum(toNum(o.Budget_CHF)) || "–"}</span><span><span class="pill Merah">${m}</span> <span class="pill Amber">${a}</span></span></div></div>`;
     }).join("") || "<p>Tidak ada operasi.</p>";
+  }
+
+  /* ---------- Bar chart Perlu perhatian ---------- */
+  function renderAlertChart(alert) {
+    const el = $("#chartAlert");
+    const by = {};
+    alert.forEach(r => {
+      const k = r.Kode_operasi || "(tanpa kode)";
+      (by[k] ||= { kode: k, nama: r.Nama_operasi || "", Merah: [], Amber: [] })[r.Level_RAG].push(r);
+    });
+    const groups = Object.values(by).sort((a, b) => b.Merah.length - a.Merah.length || (b.Merah.length + b.Amber.length) - (a.Merah.length + a.Amber.length));
+    if (!groups.length) { el.innerHTML = '<div class="empty">Tidak ada item Merah atau Amber. 👍</div>'; return; }
+    const maxN = Math.max(...groups.map(g => g.Merah.length + g.Amber.length));
+    const step = maxN <= 5 ? 1 : maxN <= 10 ? 2 : maxN <= 25 ? 5 : 10;
+    const top = Math.ceil(maxN / step) * step;
+    const pct = n => n / top * 100;
+    el.innerHTML = groups.map((g, i) => `
+      <div class="r" data-i="${i}">
+        <div class="lab" title="${esc(g.kode)} ${esc(g.nama)}">${esc(g.kode)}<small>${esc(g.nama)}</small></div>
+        <div class="track">
+          ${g.Merah.length ? `<div class="seg Merah" data-rag="Merah" style="width:${pct(g.Merah.length)}%"></div>` : ""}
+          ${g.Amber.length ? `<div class="seg Amber" data-rag="Amber" style="width:${pct(g.Amber.length)}%"></div>` : ""}
+        </div>
+        <div class="tot">${g.Merah.length + g.Amber.length}</div>
+      </div>`).join("") +
+      `<div class="axis"><span></span><div class="ticks">${Array.from({ length: top / step + 1 }, (_, j) => `<span style="left:${pct(j * step)}%">${j * step}</span>`).join("")}</div><span>item</span></div>`;
+
+    const tip = $("#tip");
+    const list = (rows, rag) => rows.length ? `<div><span class="k" style="background:var(--${rag})"></span>${rag}: ${rows.length}</div><ul>${rows.slice(0, 6).map(r => `<li>${fmtDate(toDate(r.Tanggal))} · ${esc(r.Uraian)}</li>`).join("")}${rows.length > 6 ? `<li>… ${rows.length - 6} lainnya</li>` : ""}</ul>` : "";
+    el.querySelectorAll(".r").forEach(row => {
+      const g = groups[row.dataset.i];
+      row.addEventListener("mousemove", e => {
+        tip.innerHTML = `<b>${esc(g.kode)} · ${esc(g.nama)}</b>${list(g.Merah, "Merah")}${list(g.Amber, "Amber")}`;
+        tip.hidden = false;
+        const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8);
+        const y = Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8);
+        tip.style.left = x + "px"; tip.style.top = y + "px";
+      });
+      row.addEventListener("mouseleave", () => tip.hidden = true);
+      row.addEventListener("click", e => {
+        tip.hidden = true;
+        const rag = e.target.dataset.rag || "";
+        if (g.kode !== "(tanpa kode)") $("#fOps").value = g.kode;
+        $("#fRag").value = rag; $("#fTab").value = ""; $("#fCari").value = "";
+        render(); history.replaceState(null, "", "#item"); show("item");
+      });
+    });
   }
 
   /* ---------- Tabel ---------- */
