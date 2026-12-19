@@ -42,7 +42,11 @@
       edit: "Change status in Google Sheet", overdue: "overdue", due: "due", time: "Time", absorb: "Absorption", no_absorb: "Absorption: no data yet",
       days_left: "days left", late: "overdue by", days: "days", no_ops: "No operations.", no_data: "No data.", no_alert: "No Red or Amber items.",
       foot: "Source: Google Sheet DRM Dashboard – Data Model · data read live when the page opens",
-      "Not started": "Not started", "On progress": "On progress", Delayed: "Delayed"
+      "Not started": "Not started", "On progress": "On progress", Delayed: "Delayed",
+      "Segera / lewat": "Urgent / overdue", "≤ 3 minggu": "≤ 3 weeks", "Perlu dicek": "To check", "Terjadwal / aman": "Scheduled / on track",
+      "Cocok": "Matched", "Sudah cair": "Disbursed", "Terjadwal": "Scheduled", "Alokasi (informasi)": "Allocation (info)", "Belum dialokasikan": "Not allocated",
+      "Terbuka": "Open", "Selesai": "Done", "Selesai masa operasi": "Operation period ended", "Perlu APRO": "APRO needed",
+      "Tenggat": "Deadline", "Tindak lanjut": "Follow-up", "Kalender": "Calendar", "Semua": "All", mitig: "Mitigation"
     },
     id: {
       sub: "CCD Jakarta · sumber: Google Sheet", nav_sum: "Ringkasan", nav_items: "Semua item", loading: "Memuat data…",
@@ -57,13 +61,15 @@
       edit: "Ubah status di Google Sheet", overdue: "lewat", due: "tenggat", time: "Waktu", absorb: "Serapan", no_absorb: "Serapan: belum ada data",
       days_left: "hari lagi", late: "lewat", days: "hari", no_ops: "Tidak ada operasi.", no_data: "Tidak ada data.", no_alert: "Tidak ada item Merah atau Amber.",
       foot: "Sumber: Google Sheet DRM Dashboard – Data Model · data dibaca langsung saat halaman dibuka",
-      "Not started": "Belum mulai", "On progress": "Sedang berjalan", Delayed: "Terlambat"
+      "Not started": "Belum mulai", "On progress": "Sedang berjalan", Delayed: "Terlambat", mitig: "Mitigasi"
     }
   };
   let LANG = "id";
   try { LANG = localStorage.getItem("drmLang") || "id"; } catch (e) {}
   const T = k => (DICT[LANG] && DICT[LANG][k]) || DICT.id[k] || k;
   const LOC = () => LANG === "en" ? "en-GB" : "id-ID";
+  // Isi dari sheet: pakai kolom <nama>_en saat mode EN bila terisi
+  const L = (o, f) => (LANG === "en" && o[f + "_en"]) ? o[f + "_en"] : o[f];
   function applyLang() {
     document.documentElement.lang = LANG;
     document.querySelectorAll("[data-i18n]").forEach(e => { e.textContent = T(e.dataset.i18n); });
@@ -93,16 +99,16 @@
   }
 
   // Ubah tab skema bintang (Data Model) ke bentuk Operasi / Jadwal / Gabungan yang dipakai tampilan
-  function buildFromModel(T) {
-    const lab = Object.fromEntries((T.D_Status || []).map(s => [s.status_key, s.label]));
-    const ops = T.D_Operasi || [];
-    const nama = Object.fromEntries(ops.map(o => [o.operasi_key, o.nama]));
+  function buildFromModel(TT) {
+    const lab = Object.fromEntries((TT.D_Status || []).map(s => [s.status_key, LANG === "en" ? DICT.en[s.label] || s.label : s.label]));
+    const ops = TT.D_Operasi || [];
+    const nama = Object.fromEntries(ops.map(o => [o.operasi_key, L(o, "nama")]));
 
     // Serapan budget terbaru per operasi (budget vs pengeluaran, baris tanpa sektor)
     const wbsOps = {};
-    (T.D_Proyek_WBS || []).forEach(w => { if (w.operasi_key) wbsOps[w.wbs_key] = w.operasi_key; });
+    (TT.D_Proyek_WBS || []).forEach(w => { if (w.operasi_key) wbsOps[w.wbs_key] = w.operasi_key; });
     const pair = {};
-    (T.F_Keuangan || []).filter(r => !r.sektor_key).forEach(r => {
+    (TT.F_Keuangan || []).filter(r => !r.sektor_key).forEach(r => {
       const k = `${r.wbs_key}|${r.bulan}|${r.sumber}`;
       const p = pair[k] ||= { wbs: r.wbs_key, bulan: r.bulan, sumber: r.sumber };
       if (/^budget(_ytd)?$/.test(r.jenis_angka)) p.b = toNum(r.nilai_chf);
@@ -115,30 +121,30 @@
     D.Operasi = ops.map(o => {
       const end = toDate(o.tgl_selesai);
       return {
-        Kode_operasi: o.operasi_key, Nama_operasi: o.nama, Mekanisme: o.mekanisme, Negara: o.negara_key,
+        Kode_operasi: o.operasi_key, Nama_operasi: L(o, "nama"), Mekanisme: o.mekanisme, Negara: o.negara_key,
         Portofolio: o.portofolio, Tanggal_mulai: o.tgl_mulai, Tanggal_berakhir: o.tgl_selesai, Budget_CHF: o.total_budget_chf,
-        Status_operasi: end && end < today() ? "Selesai masa operasi" : (lab[o.status_key] || ""),
-        Langkah: o.langkah_berikutnya, Serapan: serapan[o.operasi_key] || null
+        Status_operasi: end && end < today() ? T("Selesai masa operasi") : (lab[o.status_key] || ""),
+        Langkah: LANG === "en" && o.langkah_en ? o.langkah_en : o.langkah_berikutnya, Serapan: serapan[o.operasi_key] || null
       };
     });
 
     const items = [];
-    (T.F_Tenggat || []).forEach(t => items.push({
-      ID: t.tenggat_id, Tab: "Tenggat", Jenis: t.kategori_key, Kode_operasi: t.operasi_key, Nama_operasi: nama[t.operasi_key] || "",
-      Tanggal: t.tgl_jatuh_tempo, Uraian: t.kewajiban, PIC_peran: t.pembuat, Status: t.selesai === "Ya" ? "Selesai" : (lab[t.status_key] || t.catatan || ""),
+    (TT.F_Tenggat || []).forEach(t => items.push({
+      ID: t.tenggat_id, Tab: T("Tenggat"), Jenis: t.kategori_key, Kode_operasi: t.operasi_key, Nama_operasi: nama[t.operasi_key] || "",
+      Tanggal: t.tgl_jatuh_tempo, Uraian: L(t, "kewajiban"), PIC_peran: t.pembuat, Status: t.selesai === "Ya" ? T("Selesai") : (lab[t.status_key] || t.catatan || ""),
       Level_RAG: ragOf(t.tgl_jatuh_tempo, t.selesai === "Ya")
     }));
-    (T.F_Tindak_Lanjut || []).forEach(a => items.push({
-      ID: a.tindakan_id, Tab: "Tindak lanjut", Jenis: a.prioritas, Kode_operasi: a.operasi_key, Nama_operasi: nama[a.operasi_key] || "",
-      Tanggal: a.tgl_target, Uraian: a.uraian, PIC_peran: "", Status: a.selesai === "Ya" ? "Selesai" : "Terbuka",
+    (TT.F_Tindak_Lanjut || []).forEach(a => items.push({
+      ID: a.tindakan_id, Tab: T("Tindak lanjut"), Jenis: a.prioritas, Kode_operasi: a.operasi_key, Nama_operasi: nama[a.operasi_key] || "",
+      Tanggal: a.tgl_target, Uraian: L(a, "uraian"), PIC_peran: "", Status: a.selesai === "Ya" ? T("Selesai") : T("Terbuka"),
       Level_RAG: ragOf(a.tgl_target, a.selesai === "Ya")
     }));
-    (T.F_Flag || []).forEach(f => items.push({
+    (TT.F_Flag || []).forEach(f => items.push({
       ID: f.flag_id, Tab: "Flag", Jenis: f.kategori_key, Kode_operasi: f.operasi_key, Nama_operasi: nama[f.operasi_key] || "",
-      Tanggal: "", Uraian: f.isu + (f.mitigasi ? " — Mitigasi: " + f.mitigasi : ""), PIC_peran: f.perlu_apro === "Yes" ? "Perlu APRO" : "",
+      Tanggal: "", Uraian: L(f, "isu") + (L(f, "mitigasi") ? ` — ${T("mitig")}: ` + L(f, "mitigasi") : ""), PIC_peran: f.perlu_apro === "Yes" ? T("Perlu APRO") : "",
       Status: lab[f.status_key] || f.status_key, Level_RAG: f.status_key === "tutup" ? "Abu-abu" : "Amber"
     }));
-    (T.F_Transfer || []).forEach(t => items.push({
+    (TT.F_Transfer || []).forEach(t => items.push({
       ID: t.transfer_id, Tab: "Transfer", Jenis: t.jenis, Kode_operasi: t.operasi_key, Nama_operasi: nama[t.operasi_key] || "",
       Tanggal: t.tanggal, Uraian: t.jenis, PIC_peran: "", Nilai_CHF: t.nilai_chf, Status: lab[t.status_key] || t.status_key,
       Level_RAG: t.status_key === "cek" ? "Amber" : "Abu-abu"
@@ -146,9 +152,9 @@
     D.Gabungan = items;
 
     // Gantt: tenggat sebagai milestone per operasi
-    D.Jadwal = (T.F_Tenggat || []).map(t => ({
-      Kode_operasi: t.operasi_key, Uraian: t.kewajiban, Fase: t.kategori_key, PIC_peran: t.pembuat,
-      Selesai_rencana: t.tgl_jatuh_tempo, Status: t.selesai === "Ya" ? "Selesai" : "", Level_RAG: ragOf(t.tgl_jatuh_tempo, t.selesai === "Ya")
+    D.Jadwal = (TT.F_Tenggat || []).map(t => ({
+      Kode_operasi: t.operasi_key, Uraian: L(t, "kewajiban"), Fase: t.kategori_key, PIC_peran: t.pembuat,
+      Selesai_rencana: t.tgl_jatuh_tempo, Status: t.selesai === "Ya" ? T("Selesai") : "", Level_RAG: ragOf(t.tgl_jatuh_tempo, t.selesai === "Ya")
     }));
   }
 
@@ -159,11 +165,12 @@
       const names = Object.keys(C.TABS);
       const res = await Promise.all(names.map(fetchTab));
       const TB = {}; names.forEach((n, i) => TB[n] = res[i]);
+      D.raw = TB; D.loadedAt = new Date();
       buildFromModel(TB);
       D.Prioritas = (TB.F_Prioritas || []).map((p, i) => ({ ...p, _row: i + 2 })).filter(p => p.tugas && p.selesai !== "Ya" && !/^(Completed|Cancelled)$/i.test(p.status || ""));
       fillOpsFilter();
       render();
-      st.textContent = `${T("loaded")} ${new Date().toLocaleString(LOC())} · ${D.Gabungan.length} ${T("items")}, ${D.Operasi.length} ${T("ops")}`;
+      st.textContent = `${T("loaded")} ${D.loadedAt.toLocaleString(LOC())} · ${D.Gabungan.length} ${T("items")}, ${D.Operasi.length} ${T("ops")}`;
     } catch (e) {
       st.className = "status err";
       st.textContent = T("err") + " (" + e.message + ")";
@@ -200,8 +207,8 @@
         const d = toDate(p.tenggat), lewat = d && d < today();
         const st = p.status || "Not started";
         const url = editUrl(p._row);
-        return `<div class="pitem ${esc(p.prioritas)}"><span class="pp">${esc(p.prioritas)}</span><div class="pbody"><div>${esc(p.tugas)}</div>
-          <div class="pm"><span class="pst ${esc(st.replace(/\s+/g, ""))}">${esc(T(st))}</span> ${[p.operasi_key, p.sumber, d ? (lewat ? T("overdue") : T("due")) + " " + fmtDate(d) : "", p.peran_terkait].filter(Boolean).map(esc).join(" · ")}</div></div>
+        return `<div class="pitem ${esc(p.prioritas)}"><span class="pp">${esc(p.prioritas)}</span><div class="pbody"><div>${esc(L(p, "tugas"))}</div>
+          <div class="pm"><span class="pst ${esc(st.replace(/\s+/g, ""))}">${esc(T(st))}</span> ${[T(p.operasi_key), T(p.sumber), d ? (lewat ? T("overdue") : T("due")) + " " + fmtDate(d) : "", p.peran_terkait].filter(Boolean).map(esc).join(" · ")}</div></div>
           ${url ? `<a class="pedit" href="${url}" target="_blank" rel="noopener" title="${esc(T("edit"))}">✎</a>` : ""}</div>`;
       }).join("") || `<div class="pm">${T("none")}</div>`}</div>`;
     }).join("");
@@ -212,7 +219,7 @@
     const g = opsFilter(D.Gabungan);
     const cnt = r => g.filter(x => x.Level_RAG === r).length;
     const ops = opsFilter(D.Operasi);
-    const aktif = ops.filter(o => !/selesai|tutup|batal/i.test(o.Status_operasi || "")).length;
+    const aktif = ops.filter(o => !/selesai|tutup|batal|ended|closed|cancel/i.test(o.Status_operasi || "")).length;
     $("#kpi").innerHTML = [
       ["", aktif, T("k_active")],
       ["Merah", cnt("Merah"), T("k_red")],
@@ -404,7 +411,12 @@
     LANG = LANG === "en" ? "id" : "en";
     try { localStorage.setItem("drmLang", LANG); } catch (e) {}
     applyLang();
-    if (D.Operasi.length) { const t0 = $("#fTab").value, r0 = $("#fRag").value; fillOpsFilter(); $("#fTab").value = t0; $("#fRag").value = r0; render(); }
+    if (D.raw) {
+      buildFromModel(D.raw);
+      const st = $("#status");
+      if (!st.classList.contains("err")) st.textContent = `${T("loaded")} ${D.loadedAt.toLocaleString(LOC())} · ${D.Gabungan.length} ${T("items")}, ${D.Operasi.length} ${T("ops")}`;
+      const r0 = $("#fRag").value; fillOpsFilter(); $("#fTab").value = ""; $("#fRag").value = r0; render();
+    }
   });
   applyLang();
 
