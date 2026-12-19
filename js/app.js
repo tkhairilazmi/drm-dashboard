@@ -3,7 +3,7 @@
   const C = window.DRM_CONFIG;
   const $ = s => document.querySelector(s);
   const RAG = ["Merah", "Amber", "Hijau", "Abu-abu"];
-  const D = { Operasi: [], Jadwal: [], Gabungan: [] };
+  const D = { Operasi: [], Jadwal: [], Gabungan: [], Prioritas: [] };
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
@@ -27,8 +27,53 @@
     const n = parseFloat(s);
     return isNaN(n) ? null : n;
   }
-  const fmtNum = n => n == null ? "" : n.toLocaleString("id-ID", { maximumFractionDigits: 0 });
-  const fmtDate = d => d ? d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : "";
+  /* ---------- Bahasa / Language ---------- */
+  const DICT = {
+    en: {
+      sub: "CCD Jakarta · source: Google Sheet", nav_sum: "Summary", nav_items: "All items", loading: "Loading data…",
+      h_prio: "My priorities", h_alert: "Needs attention (Red & Amber)", lg_red: "Red (overdue)", lg_amber: "Amber (deadline approaching)",
+      lg_hint: "Hover for details, click a bar to see the list", as_table: "Show as table", h_ops: "Operations",
+      g_ops: "Operation period", g_done: "Done / no date", today: "Today", search: "Search description, PIC, status…",
+      Merah: "Red", Hijau: "Green", "Abu-abu": "Grey", all_ops: "All operations", all_tabs: "All tabs", all_rag: "All RAG",
+      "Hari ini": "Today", "Minggu ini": "This week", "Bulan ini": "This month", none: "None.",
+      k_active: "Active operations", k_red: "Red (overdue)", k_amber: "Amber (≤ threshold days)", k_green: "Green", k_total: "Total items",
+      loaded: "Data loaded", items: "items", ops: "operations", err: "Failed to load data. Check the Publish to web link and gid in js/config.js.",
+      upd: "Updated", upd_hint: "type \"update prioritas\" to Claude to refresh", no_prio: "No priority list yet · type \"update prioritas\" to Claude",
+      edit: "Change status in Google Sheet", overdue: "overdue", due: "due", time: "Time", absorb: "Absorption", no_absorb: "Absorption: no data yet",
+      days_left: "days left", late: "overdue by", days: "days", no_ops: "No operations.", no_data: "No data.", no_alert: "No Red or Amber items.",
+      foot: "Source: Google Sheet DRM Dashboard – Data Model · data read live when the page opens",
+      "Not started": "Not started", "On progress": "On progress", Delayed: "Delayed"
+    },
+    id: {
+      sub: "CCD Jakarta · sumber: Google Sheet", nav_sum: "Ringkasan", nav_items: "Semua item", loading: "Memuat data…",
+      h_prio: "Prioritas saya", h_alert: "Perlu perhatian (Merah & Amber)", lg_red: "Merah (lewat tenggat)", lg_amber: "Amber (mendekati tenggat)",
+      lg_hint: "Arahkan kursor untuk detail, klik batang untuk melihat daftarnya", as_table: "Tampilkan sebagai tabel", h_ops: "Operasi",
+      g_ops: "Periode operasi", g_done: "Selesai / tanpa tanggal", today: "Hari ini", search: "Cari uraian, PIC, status…",
+      Merah: "Merah", Hijau: "Hijau", "Abu-abu": "Abu-abu", all_ops: "Semua operasi", all_tabs: "Semua tab", all_rag: "Semua RAG",
+      "Hari ini": "Hari ini", "Minggu ini": "Minggu ini", "Bulan ini": "Bulan ini", none: "Tidak ada.",
+      k_active: "Operasi aktif", k_red: "Merah (lewat tenggat)", k_amber: "Amber (≤ ambang hari)", k_green: "Hijau", k_total: "Total item",
+      loaded: "Data dimuat", items: "item", ops: "operasi", err: "Gagal memuat data. Cek link Publish to web dan gid di js/config.js.",
+      upd: "Diperbarui", upd_hint: "ketik \"update prioritas\" ke Claude untuk memperbarui", no_prio: "Belum ada daftar prioritas · ketik \"update prioritas\" ke Claude",
+      edit: "Ubah status di Google Sheet", overdue: "lewat", due: "tenggat", time: "Waktu", absorb: "Serapan", no_absorb: "Serapan: belum ada data",
+      days_left: "hari lagi", late: "lewat", days: "hari", no_ops: "Tidak ada operasi.", no_data: "Tidak ada data.", no_alert: "Tidak ada item Merah atau Amber.",
+      foot: "Sumber: Google Sheet DRM Dashboard – Data Model · data dibaca langsung saat halaman dibuka",
+      "Not started": "Belum mulai", "On progress": "Sedang berjalan", Delayed: "Terlambat"
+    }
+  };
+  let LANG = "id";
+  try { LANG = localStorage.getItem("drmLang") || "id"; } catch (e) {}
+  const T = k => (DICT[LANG] && DICT[LANG][k]) || DICT.id[k] || k;
+  const LOC = () => LANG === "en" ? "en-GB" : "id-ID";
+  function applyLang() {
+    document.documentElement.lang = LANG;
+    document.querySelectorAll("[data-i18n]").forEach(e => { e.textContent = T(e.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-ph]").forEach(e => { e.placeholder = T(e.dataset.i18nPh); });
+    $("#btnLang").textContent = LANG === "en" ? "ID" : "EN";
+    $("#foot").textContent = T("foot");
+  }
+
+  const fmtNum = n => n == null ? "" : n.toLocaleString(LOC(), { maximumFractionDigits: 0 });
+  const fmtDate = d => d ? d.toLocaleDateString(LOC(), { day: "2-digit", month: "short", year: "numeric" }) : "";
 
   function fetchTab(name) {
     const url = `${C.BASE_URL}?gid=${C.TABS[name]}&single=true&output=csv&t=${Date.now()}`;
@@ -109,35 +154,58 @@
 
   async function load() {
     const st = $("#status");
-    st.className = "status"; st.textContent = "Memuat data…";
+    st.className = "status"; st.textContent = T("loading");
     try {
       const names = Object.keys(C.TABS);
       const res = await Promise.all(names.map(fetchTab));
-      const T = {}; names.forEach((n, i) => T[n] = res[i]);
-      buildFromModel(T);
+      const TB = {}; names.forEach((n, i) => TB[n] = res[i]);
+      buildFromModel(TB);
+      D.Prioritas = (TB.F_Prioritas || []).map((p, i) => ({ ...p, _row: i + 2 })).filter(p => p.tugas && p.selesai !== "Ya" && !/^(Completed|Cancelled)$/i.test(p.status || ""));
       fillOpsFilter();
       render();
-      st.textContent = `Data dimuat ${new Date().toLocaleString("id-ID")} · ${D.Gabungan.length} item, ${D.Operasi.length} operasi`;
+      st.textContent = `${T("loaded")} ${new Date().toLocaleString(LOC())} · ${D.Gabungan.length} ${T("items")}, ${D.Operasi.length} ${T("ops")}`;
     } catch (e) {
       st.className = "status err";
-      st.textContent = "Gagal memuat data. Cek link Publish to web dan gid di js/config.js. (" + e.message + ")";
+      st.textContent = T("err") + " (" + e.message + ")";
       console.error(e);
     }
   }
 
   function fillOpsFilter() {
     const sel = $("#fOps"), cur = sel.value;
-    sel.innerHTML = '<option value="">Semua operasi</option>' +
+    sel.innerHTML = `<option value="">${T("all_ops")}</option>` +
       D.Operasi.map(o => `<option value="${esc(o.Kode_operasi)}">${esc(o.Kode_operasi)} – ${esc(o.Nama_operasi)}</option>`).join("");
     sel.value = cur;
     const tabs = [...new Set(D.Gabungan.map(r => r.Tab).filter(Boolean))];
-    $("#fTab").innerHTML = '<option value="">Semua tab</option>' + tabs.map(t => `<option>${esc(t)}</option>`).join("");
-    $("#fRag").innerHTML = '<option value="">Semua RAG</option>' + RAG.map(t => `<option>${t}</option>`).join("");
+    $("#fTab").innerHTML = `<option value="">${T("all_tabs")}</option>` + tabs.map(t => `<option>${esc(t)}</option>`).join("");
+    $("#fRag").innerHTML = `<option value="">${T("all_rag")}</option>` + RAG.map(t => `<option value="${t}">${T(t)}</option>`).join("");
   }
 
   const opsFilter = rows => { const k = $("#fOps").value; return k ? rows.filter(r => r.Kode_operasi === k) : rows; };
 
-  function render() { renderRingkasan(); renderGantt(); renderItems(); }
+  function render() { renderPrioritas(); renderRingkasan(); renderGantt(); renderItems(); }
+
+  /* ---------- Prioritas saya ---------- */
+  function renderPrioritas() {
+    const k = $("#fOps").value;
+    const rows = k ? D.Prioritas.filter(p => String(p.operasi_key || "").includes(k)) : D.Prioritas;
+    const upd = D.Prioritas.map(p => p.tanggal_update).filter(Boolean).sort().pop();
+    $("#prioUpd").textContent = upd ? `${T("upd")} ${fmtDate(toDate(upd))} · ${T("upd_hint")}` : T("no_prio");
+    const H = ["Hari ini", "Minggu ini", "Bulan ini"];
+    const ord = p => (p.prioritas || "P9") + (toDate(p.tenggat) ? toDate(p.tenggat).toISOString() : "9");
+    const editUrl = r => C.SHEET_EDIT_URL ? `${C.SHEET_EDIT_URL}#gid=${C.TABS.F_Prioritas}&range=J${r}` : "";
+    $("#prio").innerHTML = H.map(hz => {
+      const list = rows.filter(p => (p.horizon || "Minggu ini") === hz).sort((x, y) => ord(x).localeCompare(ord(y)));
+      return `<div class="pcol"><h3>${T(hz)} <span class="n">${list.length}</span></h3>${list.map(p => {
+        const d = toDate(p.tenggat), lewat = d && d < today();
+        const st = p.status || "Not started";
+        const url = editUrl(p._row);
+        return `<div class="pitem ${esc(p.prioritas)}"><span class="pp">${esc(p.prioritas)}</span><div class="pbody"><div>${esc(p.tugas)}</div>
+          <div class="pm"><span class="pst ${esc(st.replace(/\s+/g, ""))}">${esc(T(st))}</span> ${[p.operasi_key, p.sumber, d ? (lewat ? T("overdue") : T("due")) + " " + fmtDate(d) : "", p.peran_terkait].filter(Boolean).map(esc).join(" · ")}</div></div>
+          ${url ? `<a class="pedit" href="${url}" target="_blank" rel="noopener" title="${esc(T("edit"))}">✎</a>` : ""}</div>`;
+      }).join("") || `<div class="pm">${T("none")}</div>`}</div>`;
+    }).join("");
+  }
 
   /* ---------- Ringkasan ---------- */
   function renderRingkasan() {
@@ -146,11 +214,11 @@
     const ops = opsFilter(D.Operasi);
     const aktif = ops.filter(o => !/selesai|tutup|batal/i.test(o.Status_operasi || "")).length;
     $("#kpi").innerHTML = [
-      ["", aktif, "Operasi aktif"],
-      ["Merah", cnt("Merah"), "Merah (lewat tenggat)"],
-      ["Amber", cnt("Amber"), "Amber (≤ ambang hari)"],
-      ["Hijau", cnt("Hijau"), "Hijau"],
-      ["", g.length, "Total item"]
+      ["", aktif, T("k_active")],
+      ["Merah", cnt("Merah"), T("k_red")],
+      ["Amber", cnt("Amber"), T("k_amber")],
+      ["Hijau", cnt("Hijau"), T("k_green")],
+      ["", g.length, T("k_total")]
     ].map(([c, v, l]) => `<div class="tile ${c}"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
 
     const alert = g.filter(r => r.Level_RAG === "Merah" || r.Level_RAG === "Amber")
@@ -167,12 +235,12 @@
       const m = items.filter(r => r.Level_RAG === "Merah").length, a = items.filter(r => r.Level_RAG === "Amber").length;
       return `<div class="card"><b>${esc(o.Kode_operasi)}</b><div class="sub">${esc(o.Nama_operasi)}</div>
         <div class="row"><span>${esc(o.Mekanisme || "")} · ${esc(o.Negara || "")}</span><span>${esc(o.Status_operasi || "")}</span></div>
-        <div class="row"><span>${fmtDate(toDate(o.Tanggal_mulai))} – ${fmtDate(end)}</span><span>${sisa == null ? "" : sisa >= 0 ? sisa + " hari lagi" : "lewat " + -sisa + " hari"}</span></div>
+        <div class="row"><span>${fmtDate(toDate(o.Tanggal_mulai))} – ${fmtDate(end)}</span><span>${sisa == null ? "" : sisa >= 0 ? sisa + " " + T("days_left") : T("late") + " " + -sisa + " " + T("days")}</span></div>
         <div class="row"><span>Budget CHF ${fmtNum(toNum(o.Budget_CHF)) || "–"}</span><span><span class="pill Merah">${m}</span> <span class="pill Amber">${a}</span></span></div>
         ${waktu == null ? "" : `<div class="pbar" title="Waktu berjalan ${waktu}%"><div class="pfill" style="width:${waktu}%"></div>${o.Serapan ? `<div class="pmark" style="left:calc(${Math.min(o.Serapan.pct, 100)}% - 1px)" title="Serapan ${o.Serapan.pct}%"></div>` : ""}</div>
-        <div class="row small"><span>Waktu ${waktu}%</span><span>${o.Serapan ? `Serapan ${String(o.Serapan.pct).replace(".", ",")}% (${esc(o.Serapan.ket)})` : "Serapan: belum ada data"}</span></div>`}
+        <div class="row small"><span>${T("time")} ${waktu}%</span><span>${o.Serapan ? `${T("absorb")} ${o.Serapan.pct.toLocaleString(LOC())}% (${esc(o.Serapan.ket)})` : T("no_absorb")}</span></div>`}
         ${o.Langkah ? `<div class="next">→ ${esc(o.Langkah)}</div>` : ""}</div>`;
-    }).join("") || "<p>Tidak ada operasi.</p>";
+    }).join("") || `<p>${T("no_ops")}</p>`;
   }
 
   /* ---------- Bar chart Perlu perhatian ---------- */
@@ -184,7 +252,7 @@
       (by[k] ||= { kode: k, nama: r.Nama_operasi || "", Merah: [], Amber: [] })[r.Level_RAG].push(r);
     });
     const groups = Object.values(by).sort((a, b) => b.Merah.length - a.Merah.length || (b.Merah.length + b.Amber.length) - (a.Merah.length + a.Amber.length));
-    if (!groups.length) { el.innerHTML = '<div class="empty">Tidak ada item Merah atau Amber. 👍</div>'; return; }
+    if (!groups.length) { el.innerHTML = `<div class="empty">${T("no_alert")}</div>`; return; }
     const maxN = Math.max(...groups.map(g => g.Merah.length + g.Amber.length));
     const step = maxN <= 5 ? 1 : maxN <= 10 ? 2 : maxN <= 25 ? 5 : 10;
     const top = Math.ceil(maxN / step) * step;
@@ -224,9 +292,9 @@
 
   /* ---------- Tabel ---------- */
   function table(rows, cols) {
-    if (!rows.length) return "<tbody><tr><td>Tidak ada data.</td></tr></tbody>";
+    if (!rows.length) return `<tbody><tr><td>${T("no_data")}</td></tr></tbody>`;
     const cell = (c, v) => {
-      if (c === "Level_RAG") return `<td><span class="pill ${esc(v)}">${esc(v)}</span></td>`;
+      if (c === "Level_RAG") return `<td><span class="pill ${esc(v)}">${esc(T(v))}</span></td>`;
       if (c === "Tanggal") return `<td class="date">${fmtDate(toDate(v))}</td>`;
       if (c === "Nilai_CHF") return `<td class="num">${fmtNum(toNum(v))}</td>`;
       return `<td>${esc(v)}</td>`;
@@ -299,7 +367,7 @@
     for (let d = new Date(min); d <= max; d.setMonth(d.getMonth() + 1)) {
       const X = x(d);
       svg += `<line class="grid" x1="${X}" x2="${X}" y1="${TOP - 8}" y2="${H}"/>`;
-      if (d < max) svg += `<text class="muted" x="${X + 4}" y="${TOP - 14}">${d.toLocaleDateString("id-ID", { month: "short", year: "2-digit" })}</text>`;
+      if (d < max) svg += `<text class="muted" x="${X + 4}" y="${TOP - 14}">${d.toLocaleDateString(LOC(), { month: "short", year: "2-digit" })}</text>`;
     }
     rows.forEach((r, i) => {
       if (!(r.s && r.e)) return;
@@ -332,7 +400,13 @@
   ["#fOps", "#fTab", "#fRag"].forEach(s => $(s).addEventListener("change", render));
   $("#fCari").addEventListener("input", renderItems);
   $("#btnReload").addEventListener("click", load);
-  $("#foot").textContent = "Sumber: Google Sheet DRM Dashboard – Data Model · data dibaca langsung saat halaman dibuka";
+  $("#btnLang").addEventListener("click", () => {
+    LANG = LANG === "en" ? "id" : "en";
+    try { localStorage.setItem("drmLang", LANG); } catch (e) {}
+    applyLang();
+    if (D.Operasi.length) { const t0 = $("#fTab").value, r0 = $("#fRag").value; fillOpsFilter(); $("#fTab").value = t0; $("#fRag").value = r0; render(); }
+  });
+  applyLang();
 
   load();
 })();

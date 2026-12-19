@@ -74,3 +74,18 @@ footer{padding:10px 20px 30px;font-size:12px;color:var(--ink3);text-align:center
 .card .pmark{position:absolute;top:-3px;width:3px;height:14px;background:var(--Amber)}
 .card .row.small{color:var(--ink2);margin-top:4px}
 .card .next{font-size:12px;margin-top:8px;color:var(--ink)}
+
+/* Prioritas saya */
+.prio{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:16px}
+.pcol{background:var(--s1);border:1px solid var(--ring);border-radius:12px;padding:10px 12px}
+.pcol h3{margin:0 0 8px;font-size:14px}.pcol .n{color:var(--ink3);font-weight:400}
+.pitem{display:flex;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+.pitem .pp{flex:none;font-size:11px;font-weight:600;border-radius:4px;padding:1px 6px;height:fit-content;background:var(--acc2);color:var(--ink)}
+.pitem.P1 .pp{background:var(--Merah);color:#fff}.pitem.P2 .pp{background:var(--Amber);color:#111}
+.pitem .pm,.pcol .pm{font-size:11px;color:var(--ink2);margin-top:2px}
+.prioupd{font-size:12px;color:var(--ink2);margin:-4px 0 8px}
+.pitem .pbody{flex:1;min-width:0}
+.pitem .pedit{flex:none;text-decoration:none;color:var(--ink2);font-size:14px;padding:0 4px}.pitem .pedit:hover{color:var(--acc)}
+.pst{display:inline-block;font-size:10px;border-radius:4px;padding:0 5px;margin-right:4px;border:1px solid var(--line)}
+.pst.Delayed{border-color:var(--Merah);color:var(--Merah)}.pst.Onprogress{border-color:var(--Hijau);color:var(--Hijau)}
+#btnLang{font-size:12px;font-weight:600;min-width:36px}

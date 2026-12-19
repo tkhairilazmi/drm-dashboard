@@ -8,15 +8,16 @@
 </head>
 <body>
   <header class="top">
-    <div class="brand"><b>DRM Dashboard</b><span>CCD Jakarta · sumber: Google Sheet</span></div>
+    <div class="brand"><b>DRM Dashboard</b><span data-i18n="sub">CCD Jakarta · sumber: Google Sheet</span></div>
     <nav id="nav">
-      <button data-view="ringkasan" class="on">Ringkasan</button>
+      <button data-view="ringkasan" class="on" data-i18n="nav_sum">Ringkasan</button>
       <button data-view="gantt">Gantt</button>
-      <button data-view="item">Semua item</button>
+      <button data-view="item" data-i18n="nav_items">Semua item</button>
     </nav>
     <div class="tools">
       <select id="fOps"><option value="">Semua operasi</option></select>
       <button id="btnReload" title="Muat ulang data">↻</button>
+      <button id="btnLang" title="Bahasa / Language">EN</button>
     </div>
   </header>
 
@@ -24,29 +25,32 @@
     <p id="status" class="status">Memuat data…</p>
 
     <section id="view-ringkasan" class="view on">
+      <h2 data-i18n="h_prio">Prioritas saya</h2>
+      <p id="prioUpd" class="prioupd"></p>
+      <div id="prio" class="prio"></div>
       <div id="kpi" class="kpi"></div>
-      <h2>Perlu perhatian (Merah &amp; Amber)</h2>
+      <h2 data-i18n="h_alert">Perlu perhatian (Merah &amp; Amber)</h2>
       <div class="legend">
-        <span><i class="sw Merah"></i>Merah (lewat tenggat)</span>
-        <span><i class="sw Amber"></i>Amber (mendekati tenggat)</span>
-        <span class="hint">Arahkan kursor untuk detail, klik batang untuk melihat daftarnya</span>
+        <span><i class="sw Merah"></i><span data-i18n="lg_red">Merah (lewat tenggat)</span></span>
+        <span><i class="sw Amber"></i><span data-i18n="lg_amber">Amber (mendekati tenggat)</span></span>
+        <span class="hint" data-i18n="lg_hint">Arahkan kursor untuk detail, klik batang untuk melihat daftarnya</span>
       </div>
       <div id="chartAlert" class="hbar"></div>
-      <details class="tbltoggle"><summary>Tampilkan sebagai tabel</summary>
+      <details class="tbltoggle"><summary data-i18n="as_table">Tampilkan sebagai tabel</summary>
         <div class="tablewrap"><table id="tblAlert"></table></div>
       </details>
-      <h2>Operasi</h2>
+      <h2 data-i18n="h_ops">Operasi</h2>
       <div id="opsCards" class="cards"></div>
     </section>
 
     <section id="view-gantt" class="view">
       <div class="legend">
-        <span><i class="sw ops"></i>Periode operasi</span>
-        <span><i class="sw Merah"></i>Merah</span>
+        <span><i class="sw ops"></i><span data-i18n="g_ops">Periode operasi</span></span>
+        <span><i class="sw Merah"></i><span data-i18n="Merah">Merah</span></span>
         <span><i class="sw Amber"></i>Amber</span>
-        <span><i class="sw Hijau"></i>Hijau</span>
-        <span><i class="sw Abu-abu"></i>Selesai / tanpa tanggal</span>
-        <span><i class="today-sw"></i>Hari ini</span>
+        <span><i class="sw Hijau"></i><span data-i18n="Hijau">Hijau</span></span>
+        <span><i class="sw Abu-abu"></i><span data-i18n="g_done">Selesai / tanpa tanggal</span></span>
+        <span><i class="today-sw"></i><span data-i18n="today">Hari ini</span></span>
       </div>
       <div id="gantt" class="gantt"></div>
     </section>
@@ -55,7 +59,7 @@
       <div class="filters">
         <select id="fTab"><option value="">Semua tab</option></select>
         <select id="fRag"><option value="">Semua RAG</option></select>
-        <input id="fCari" type="search" placeholder="Cari uraian, PIC, status…">
+        <input id="fCari" type="search" placeholder="Cari uraian, PIC, status…" data-i18n-ph="search">
       </div>
       <div class="tablewrap"><table id="tblItem"></table></div>
     </section>
