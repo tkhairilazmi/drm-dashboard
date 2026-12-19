@@ -30,7 +30,7 @@
   /* ---------- Bahasa / Language ---------- */
   const DICT = {
     en: {
-      sub: "CCD Jakarta · source: Google Sheet", nav_sum: "Summary", nav_items: "All items", loading: "Loading data…",
+      sub: "CCD Jakarta · source: Google Sheet", nav_sum: "Summary", nav_items: "All items", nav_bw: "Bi-weekly APRO", loading: "Loading data…",
       h_prio: "My priorities", h_alert: "Needs attention (Red & Amber)", lg_red: "Red (overdue)", lg_amber: "Amber (deadline approaching)",
       lg_hint: "Hover for details, click a bar to see the list", as_table: "Show as table", h_ops: "Operations",
       g_ops: "Operation period", g_done: "Done / no date", today: "Today", search: "Search description, PIC, status…",
@@ -46,10 +46,10 @@
       "Segera / lewat": "Urgent / overdue", "≤ 3 minggu": "≤ 3 weeks", "Perlu dicek": "To check", "Terjadwal / aman": "Scheduled / on track",
       "Cocok": "Matched", "Sudah cair": "Disbursed", "Terjadwal": "Scheduled", "Alokasi (informasi)": "Allocation (info)", "Belum dialokasikan": "Not allocated",
       "Terbuka": "Open", "Selesai": "Done", "Selesai masa operasi": "Operation period ended", "Perlu APRO": "APRO needed",
-      "Tenggat": "Deadline", "Tindak lanjut": "Follow-up", "Kalender": "Calendar", "Semua": "All", mitig: "Mitigation"
+      "Tenggat": "Deadline", "Tindak lanjut": "Follow-up", "Kalender": "Calendar", "Semua": "All", mitig: "Mitigation", all_port: "All portfolios", "Emergency Response": "Emergency Response", "Emergency Preparedness": "Emergency Preparedness", "Program Development": "Program Development", "Manajemen Unit": "Unit Management"
     },
     id: {
-      sub: "CCD Jakarta · sumber: Google Sheet", nav_sum: "Ringkasan", nav_items: "Semua item", loading: "Memuat data…",
+      sub: "CCD Jakarta · sumber: Google Sheet", nav_sum: "Ringkasan", nav_items: "Semua item", nav_bw: "Bi-weekly APRO", loading: "Memuat data…",
       h_prio: "Prioritas saya", h_alert: "Perlu perhatian (Merah & Amber)", lg_red: "Merah (lewat tenggat)", lg_amber: "Amber (mendekati tenggat)",
       lg_hint: "Arahkan kursor untuk detail, klik batang untuk melihat daftarnya", as_table: "Tampilkan sebagai tabel", h_ops: "Operasi",
       g_ops: "Periode operasi", g_done: "Selesai / tanpa tanggal", today: "Hari ini", search: "Cari uraian, PIC, status…",
@@ -61,7 +61,7 @@
       edit: "Ubah status di Google Sheet", overdue: "lewat", due: "tenggat", time: "Waktu", absorb: "Serapan", no_absorb: "Serapan: belum ada data",
       days_left: "hari lagi", late: "lewat", days: "hari", no_ops: "Tidak ada operasi.", no_data: "Tidak ada data.", no_alert: "Tidak ada item Merah atau Amber.",
       foot: "Sumber: Google Sheet DRM Dashboard – Data Model · data dibaca langsung saat halaman dibuka",
-      "Not started": "Belum mulai", "On progress": "Sedang berjalan", Delayed: "Terlambat", mitig: "Mitigasi"
+      "Not started": "Belum mulai", "On progress": "Sedang berjalan", Delayed: "Terlambat", mitig: "Mitigasi", all_port: "Semua portofolio"
     }
   };
   let LANG = "id";
@@ -121,7 +121,7 @@
     D.Operasi = ops.map(o => {
       const end = toDate(o.tgl_selesai);
       return {
-        Kode_operasi: o.operasi_key, Nama_operasi: L(o, "nama"), Mekanisme: o.mekanisme, Negara: o.negara_key,
+        Kode_operasi: o.operasi_key, Nama_operasi: L(o, "nama"), Portofolio: o.portofolio, Mekanisme: o.mekanisme, Negara: o.negara_key,
         Portofolio: o.portofolio, Tanggal_mulai: o.tgl_mulai, Tanggal_berakhir: o.tgl_selesai, Budget_CHF: o.total_budget_chf,
         Status_operasi: end && end < today() ? T("Selesai masa operasi") : (lab[o.status_key] || ""),
         Langkah: LANG === "en" && o.langkah_en ? o.langkah_en : o.langkah_berikutnya, Serapan: serapan[o.operasi_key] || null
@@ -178,24 +178,47 @@
     }
   }
 
+  /* ---------- Portofolio ---------- */
+  const PORTS = ["Manajemen Unit", "Emergency Response", "Emergency Preparedness", "Program Development"];   // urutan = folder 01-04
+  let PORT = "";
+  try { PORT = localStorage.getItem("drmPort") || ""; } catch (e) {}
+  function portOf(key) {
+    const k = String(key || "");
+    const parts = k.split(/[\/,]/).map(s => s.trim()).filter(Boolean);
+    for (const p of parts) {
+      const o = D.Operasi.find(x => x.Kode_operasi === p || (p.length >= 3 && x.Kode_operasi.endsWith(p)));
+      if (o) return o.Portofolio || "";
+    }
+    return /^MDR/.test(k) ? "Emergency Response" : "";   // "", "Semua", "Tim" = berlaku untuk semua portofolio
+  }
+  const inPort = key => { if (!PORT) return true; const p = portOf(key); return !p || p === PORT; };
+  function renderPortSw() {
+    const box = $("#portSw"); if (!box) return;
+    const n = p => D.Operasi.filter(o => o.Portofolio === p).length;
+    box.innerHTML = [["", T("all_port")], ...PORTS.map(p => [p, T(p)])].map(([v, l]) =>
+      `<button data-port="${esc(v)}" class="${v === PORT ? "on" : ""}">${esc(l)}${v ? ` <span class="n">${n(v)}</span>` : ""}</button>`).join("");
+  }
+
   function fillOpsFilter() {
     const sel = $("#fOps"), cur = sel.value;
     sel.innerHTML = `<option value="">${T("all_ops")}</option>` +
-      D.Operasi.map(o => `<option value="${esc(o.Kode_operasi)}">${esc(o.Kode_operasi)} – ${esc(o.Nama_operasi)}</option>`).join("");
+      D.Operasi.filter(o => inPort(o.Kode_operasi)).map(o => `<option value="${esc(o.Kode_operasi)}">${esc(o.Kode_operasi)} – ${esc(o.Nama_operasi)}</option>`).join("");
     sel.value = cur;
     const tabs = [...new Set(D.Gabungan.map(r => r.Tab).filter(Boolean))];
     $("#fTab").innerHTML = `<option value="">${T("all_tabs")}</option>` + tabs.map(t => `<option>${esc(t)}</option>`).join("");
     $("#fRag").innerHTML = `<option value="">${T("all_rag")}</option>` + RAG.map(t => `<option value="${t}">${T(t)}</option>`).join("");
   }
 
-  const opsFilter = rows => { const k = $("#fOps").value; return k ? rows.filter(r => r.Kode_operasi === k) : rows; };
+  const opsFilter = rows => { const k = $("#fOps").value; rows = rows.filter(r => inPort(r.Kode_operasi)); return k ? rows.filter(r => r.Kode_operasi === k) : rows; };
 
-  function render() { renderPrioritas(); renderRingkasan(); renderGantt(); renderItems(); }
+  function render() { renderPortSw(); renderPrioritas(); renderRingkasan(); renderGantt(); renderItems();
+    window.DRM_STATE = { raw: D.raw, lang: LANG }; document.dispatchEvent(new Event("drm:data")); }
 
   /* ---------- Prioritas saya ---------- */
   function renderPrioritas() {
     const k = $("#fOps").value;
-    const rows = k ? D.Prioritas.filter(p => String(p.operasi_key || "").includes(k)) : D.Prioritas;
+    const pr = D.Prioritas.filter(p => inPort(p.operasi_key));
+    const rows = k ? pr.filter(p => String(p.operasi_key || "").includes(k)) : pr;
     const upd = D.Prioritas.map(p => p.tanggal_update).filter(Boolean).sort().pop();
     $("#prioUpd").textContent = upd ? `${T("upd")} ${fmtDate(toDate(upd))} · ${T("upd_hint")}` : T("no_prio");
     const H = ["Hari ini", "Minggu ini", "Bulan ini"];
@@ -233,7 +256,7 @@
     renderAlertChart(alert);
     $("#tblAlert").innerHTML = table(alert, ["Level_RAG", "Tanggal", "Kode_operasi", "Tab", "Jenis", "Uraian", "PIC_peran", "Status"]);
 
-    $("#opsCards").innerHTML = ops.map(o => {
+    const card = o => {
       const end = toDate(o.Tanggal_berakhir);
       const sisa = end ? Math.round((end - today()) / 864e5) : null;
       const items = D.Gabungan.filter(r => r.Kode_operasi === o.Kode_operasi);
@@ -247,7 +270,11 @@
         ${waktu == null ? "" : `<div class="pbar" title="Waktu berjalan ${waktu}%"><div class="pfill" style="width:${waktu}%"></div>${o.Serapan ? `<div class="pmark" style="left:calc(${Math.min(o.Serapan.pct, 100)}% - 1px)" title="Serapan ${o.Serapan.pct}%"></div>` : ""}</div>
         <div class="row small"><span>${T("time")} ${waktu}%</span><span>${o.Serapan ? `${T("absorb")} ${o.Serapan.pct.toLocaleString(LOC())}% (${esc(o.Serapan.ket)})` : T("no_absorb")}</span></div>`}
         ${o.Langkah ? `<div class="next">→ ${esc(o.Langkah)}</div>` : ""}</div>`;
-    }).join("") || `<p>${T("no_ops")}</p>`;
+    };
+    const groups = PORTS.map(p => [p, ops.filter(o => o.Portofolio === p)])
+      .concat([["", ops.filter(o => !PORTS.includes(o.Portofolio))]]).filter(([, l]) => l.length);
+    $("#opsCards").innerHTML = groups.map(([p, l]) =>
+      `<h3 class="porth">${esc(p ? T(p) : "–")} <span class="n">${l.length}</span></h3><div class="cards">${l.map(card).join("")}</div>`).join("") || `<p>${T("no_ops")}</p>`;
   }
 
   /* ---------- Bar chart Perlu perhatian ---------- */
@@ -405,6 +432,12 @@
   });
   show(location.hash.slice(1));
   ["#fOps", "#fTab", "#fRag"].forEach(s => $(s).addEventListener("change", render));
+  $("#portSw").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    PORT = b.dataset.port || "";
+    try { localStorage.setItem("drmPort", PORT); } catch (er) {}
+    $("#fOps").value = ""; fillOpsFilter(); render();
+  });
   $("#fCari").addEventListener("input", renderItems);
   $("#btnReload").addEventListener("click", load);
   $("#btnLang").addEventListener("click", e => {

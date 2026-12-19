@@ -12,7 +12,9 @@ window.DRM_CONFIG = {
     F_Flag:          419133632,
     F_Tenggat:       1927363526,
     F_Tindak_Lanjut: 49836914,
-    F_Prioritas:     777000001
+    F_Prioritas:     777000001,
+    F_Laporan_Operasi: 2022246919,   // isian Kobo bi-weekly
+    D_Periode:       2104057650
   },
   SHEET_EDIT_URL: "https://docs.google.com/spreadsheets/d/1w_eRN_MXtgHgCW5miEqJTiavLTJB79txgdJk1qTubWI/edit",  // tombol edit: hanya bisa dibuka akun yang punya akses
   AMBER_HARI: 21   // tenggat <= 21 hari lagi = Amber

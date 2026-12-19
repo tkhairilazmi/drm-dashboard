@@ -91,3 +91,17 @@ footer{padding:10px 20px 30px;font-size:12px;color:var(--ink3);text-align:center
 .langsw{display:inline-flex;border-radius:8px;overflow:hidden;border:1px solid var(--ring)}
 .langsw button{font-size:12px;font-weight:600;min-width:34px;border:0;border-radius:0;margin:0;opacity:.55}
 .langsw button.on{opacity:1;background:var(--Merah);color:#fff}
+
+/* Portofolio */
+.portsw{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.portsw button{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--ring);background:var(--s1);color:var(--ink);cursor:pointer}
+.portsw button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.portsw .n,.porth .n{opacity:.7;font-weight:400}
+.porth{font-size:15px;margin:14px 0 8px}
+
+/* Bi-weekly */
+.bwlab{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink2);margin:8px 0}
+.bwlab select{max-width:320px}
+.bwgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:10px}
+.bwgrid textarea{font:inherit;font-size:13px;padding:8px;border-radius:8px;border:1px solid var(--ring);background:var(--s1);color:var(--ink);resize:vertical}
+.bwbtn{font-size:14px;font-weight:600;padding:9px 16px;border-radius:8px;border:0;background:var(--Merah);color:#fff;cursor:pointer;margin-right:10px}
