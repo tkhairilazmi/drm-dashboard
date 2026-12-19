@@ -32,7 +32,7 @@
     en: {
       sub: "CCD Jakarta · source: Google Sheet", nav_sum: "Summary", nav_items: "All items", nav_bw: "Bi-weekly APRO", loading: "Loading data…",
       h_prio: "My priorities", h_alert: "Needs attention (Red & Amber)", lg_red: "Red (overdue)", lg_amber: "Amber (deadline approaching)",
-      lg_hint: "Hover for details, click a bar to see the list", as_table: "Show as table", h_ops: "Operations",
+      lg_hint: "Hover for details, click a bar to see the list", as_table: "Show as table", h_ops: "Operations & initiatives by portfolio",
       g_ops: "Operation period", g_done: "Done / no date", today: "Today", search: "Search description, PIC, status…",
       Merah: "Red", Hijau: "Green", "Abu-abu": "Grey", all_ops: "All operations", all_tabs: "All tabs", all_rag: "All RAG",
       "Hari ini": "Today", "Minggu ini": "This week", "Bulan ini": "This month", none: "None.",
@@ -46,12 +46,12 @@
       "Segera / lewat": "Urgent / overdue", "≤ 3 minggu": "≤ 3 weeks", "Perlu dicek": "To check", "Terjadwal / aman": "Scheduled / on track",
       "Cocok": "Matched", "Sudah cair": "Disbursed", "Terjadwal": "Scheduled", "Alokasi (informasi)": "Allocation (info)", "Belum dialokasikan": "Not allocated",
       "Terbuka": "Open", "Selesai": "Done", "Selesai masa operasi": "Operation period ended", "Perlu APRO": "APRO needed",
-      "Tenggat": "Deadline", "Tindak lanjut": "Follow-up", "Kalender": "Calendar", "Semua": "All", mitig: "Mitigation", all_port: "All portfolios", "Emergency Response": "Emergency Response", "Emergency Preparedness": "Emergency Preparedness", "Program Development": "Program Development", "Manajemen Unit": "Unit Management"
+      "Tenggat": "Deadline", "Tindak lanjut": "Follow-up", "Kalender": "Calendar", "Semua": "All", mitig: "Mitigation", all_port: "All portfolios", "Emergency Response": "Emergency Response", "Emergency Preparedness": "Emergency Preparedness", "Program Development": "Program Development", "Manajemen Unit": "Unit Management", activities: "activities", click_open: "click to show / hide"
     },
     id: {
       sub: "CCD Jakarta · sumber: Google Sheet", nav_sum: "Ringkasan", nav_items: "Semua item", nav_bw: "Bi-weekly APRO", loading: "Memuat data…",
       h_prio: "Prioritas saya", h_alert: "Perlu perhatian (Merah & Amber)", lg_red: "Merah (lewat tenggat)", lg_amber: "Amber (mendekati tenggat)",
-      lg_hint: "Arahkan kursor untuk detail, klik batang untuk melihat daftarnya", as_table: "Tampilkan sebagai tabel", h_ops: "Operasi",
+      lg_hint: "Arahkan kursor untuk detail, klik batang untuk melihat daftarnya", as_table: "Tampilkan sebagai tabel", h_ops: "Operasi & inisiatif per portofolio",
       g_ops: "Periode operasi", g_done: "Selesai / tanpa tanggal", today: "Hari ini", search: "Cari uraian, PIC, status…",
       Merah: "Merah", Hijau: "Hijau", "Abu-abu": "Abu-abu", all_ops: "Semua operasi", all_tabs: "Semua tab", all_rag: "Semua RAG",
       "Hari ini": "Hari ini", "Minggu ini": "Minggu ini", "Bulan ini": "Bulan ini", none: "Tidak ada.",
@@ -61,7 +61,7 @@
       edit: "Ubah status di Google Sheet", overdue: "lewat", due: "tenggat", time: "Waktu", absorb: "Serapan", no_absorb: "Serapan: belum ada data",
       days_left: "hari lagi", late: "lewat", days: "hari", no_ops: "Tidak ada operasi.", no_data: "Tidak ada data.", no_alert: "Tidak ada item Merah atau Amber.",
       foot: "Sumber: Google Sheet DRM Dashboard – Data Model · data dibaca langsung saat halaman dibuka",
-      "Not started": "Belum mulai", "On progress": "Sedang berjalan", Delayed: "Terlambat", mitig: "Mitigasi", all_port: "Semua portofolio"
+      "Not started": "Belum mulai", "On progress": "Sedang berjalan", Delayed: "Terlambat", mitig: "Mitigasi", all_port: "Semua portofolio", activities: "kegiatan", click_open: "klik untuk buka / tutup"
     }
   };
   let LANG = "id";
@@ -181,6 +181,7 @@
   /* ---------- Portofolio ---------- */
   const PORTS = ["Manajemen Unit", "Emergency Response", "Emergency Preparedness", "Program Development"];   // urutan = folder 01-04
   let PORT = "";
+  const OPEN_PORTS = new Set();
   try { PORT = localStorage.getItem("drmPort") || ""; } catch (e) {}
   function portOf(key) {
     const k = String(key || "");
@@ -273,8 +274,19 @@
     };
     const groups = PORTS.map(p => [p, ops.filter(o => o.Portofolio === p)])
       .concat([["", ops.filter(o => !PORTS.includes(o.Portofolio))]]).filter(([, l]) => l.length);
-    $("#opsCards").innerHTML = groups.map(([p, l]) =>
-      `<h3 class="porth">${esc(p ? T(p) : "–")} <span class="n">${l.length}</span></h3><div class="cards">${l.map(card).join("")}</div>`).join("") || `<p>${T("no_ops")}</p>`;
+    // Tiap portofolio = satu kotak yang bisa dibuka/tutup; tertutup secara default, kecuali satu portofolio dipilih di atas
+    const ragCount = (l, rag) => g.filter(r => r.Level_RAG === rag && l.some(o => o.Kode_operasi === r.Kode_operasi)).length;
+    $("#opsCards").innerHTML = groups.map(([p, l]) => {
+      const open = PORT || $("#fOps").value || OPEN_PORTS.has(p) ? " open" : "";
+      return `<details class="portbox" data-port="${esc(p)}"${open}><summary><span class="ptitle">${esc(p ? T(p) : "–")}</span>
+        <span class="n">${l.length} ${T("activities")}</span>
+        <span class="pills"><span class="pill Merah" title="${esc(T("Merah"))}">${ragCount(l, "Merah")}</span> <span class="pill Amber" title="Amber">${ragCount(l, "Amber")}</span></span>
+        <span class="hint">${T("click_open")}</span></summary>
+        <div class="cards">${l.map(card).join("")}</div></details>`;
+    }).join("") || `<p>${T("no_ops")}</p>`;
+    $("#opsCards").querySelectorAll("details.portbox").forEach(d => d.addEventListener("toggle", () => {
+      if (d.open) OPEN_PORTS.add(d.dataset.port); else OPEN_PORTS.delete(d.dataset.port);
+    }));
   }
 
   /* ---------- Bar chart Perlu perhatian ---------- */
