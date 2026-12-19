@@ -106,15 +106,16 @@ footer{padding:10px 20px 30px;font-size:12px;color:var(--ink3);text-align:center
 .bwgrid textarea{font:inherit;font-size:13px;padding:8px;border-radius:8px;border:1px solid var(--ring);background:var(--s1);color:var(--ink);resize:vertical}
 .bwbtn{font-size:14px;font-weight:600;padding:9px 16px;border-radius:8px;border:0;background:var(--Merah);color:#fff;cursor:pointer;margin-right:10px}
 
-/* Kotak portofolio (buka/tutup) */
-.portbox{background:var(--s1);border:1px solid var(--ring);border-radius:12px;margin:0 0 10px;padding:0}
-.portbox>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;font-size:15px}
-.portbox>summary::-webkit-details-marker{display:none}
-.portbox>summary::before{content:"\25B8";color:var(--ink2);transition:transform .15s}
-.portbox[open]>summary::before{transform:rotate(90deg)}
-.portbox .ptitle{font-weight:700;color:var(--acc)}
+/* Portofolio: chip per proyek, klik untuk detail */
+.portbox{background:var(--s1);border:1px solid var(--ring);border-radius:12px;margin:0 0 10px;padding:12px 16px}
+.portbox .phead{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.portbox .ptitle{font-weight:700;color:var(--acc);font-size:15px}
 .portbox .n{color:var(--ink2);font-size:13px}
-.portbox .pills{margin-left:auto}
-.portbox .hint{font-size:11px;color:var(--ink3);width:100%;margin-left:22px}
-.portbox[open] .hint{display:none}
-.portbox>.cards{padding:0 14px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:6px;max-width:300px;padding:6px 10px;border-radius:999px;border:1px solid var(--ring);background:var(--bg);color:var(--ink);cursor:pointer;font-size:13px}
+.chip small{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+.chip.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.chip .cnt{display:inline-flex;gap:3px}.chip .pill{font-size:10px;padding:0 6px}
+.sdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--Abu)}
+.sdot.Merah{background:var(--Merah)}.sdot.Amber{background:var(--Amber)}.sdot.Hijau{background:var(--Hijau)}
+.portbox .detail{margin-top:10px;grid-template-columns:minmax(0,520px)}
