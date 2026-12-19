@@ -74,7 +74,7 @@
     document.documentElement.lang = LANG;
     document.querySelectorAll("[data-i18n]").forEach(e => { e.textContent = T(e.dataset.i18n); });
     document.querySelectorAll("[data-i18n-ph]").forEach(e => { e.placeholder = T(e.dataset.i18nPh); });
-    $("#btnLang").textContent = LANG === "en" ? "ID" : "EN";
+    document.querySelectorAll("#btnLang button").forEach(b => b.classList.toggle("on", b.dataset.lang === LANG));
     $("#foot").textContent = T("foot");
   }
 
@@ -407,8 +407,10 @@
   ["#fOps", "#fTab", "#fRag"].forEach(s => $(s).addEventListener("change", render));
   $("#fCari").addEventListener("input", renderItems);
   $("#btnReload").addEventListener("click", load);
-  $("#btnLang").addEventListener("click", () => {
-    LANG = LANG === "en" ? "id" : "en";
+  $("#btnLang").addEventListener("click", e => {
+    const want = e.target.dataset && e.target.dataset.lang;
+    if (!want || want === LANG) return;
+    LANG = want;
     try { localStorage.setItem("drmLang", LANG); } catch (e) {}
     applyLang();
     if (D.raw) {
