@@ -38,13 +38,83 @@
     }));
   }
 
+  // RAG dari tanggal: lewat = Merah, <= AMBER_HARI = Amber, lainnya Hijau, selesai = Abu-abu
+  function ragOf(tgl, selesai) {
+    if (selesai) return "Abu-abu";
+    const d = toDate(tgl);
+    if (!d) return "Amber";
+    const h = Math.round((d - today()) / 864e5);
+    return h < 0 ? "Merah" : h <= (C.AMBER_HARI || 21) ? "Amber" : "Hijau";
+  }
+
+  // Ubah tab skema bintang (Data Model) ke bentuk Operasi / Jadwal / Gabungan yang dipakai tampilan
+  function buildFromModel(T) {
+    const lab = Object.fromEntries((T.D_Status || []).map(s => [s.status_key, s.label]));
+    const ops = T.D_Operasi || [];
+    const nama = Object.fromEntries(ops.map(o => [o.operasi_key, o.nama]));
+
+    // Serapan budget terbaru per operasi (budget vs pengeluaran, baris tanpa sektor)
+    const wbsOps = {};
+    (T.D_Proyek_WBS || []).forEach(w => { if (w.operasi_key) wbsOps[w.wbs_key] = w.operasi_key; });
+    const pair = {};
+    (T.F_Keuangan || []).filter(r => !r.sektor_key).forEach(r => {
+      const k = `${r.wbs_key}|${r.bulan}|${r.sumber}`;
+      const p = pair[k] ||= { wbs: r.wbs_key, bulan: r.bulan, sumber: r.sumber };
+      if (/^budget(_ytd)?$/.test(r.jenis_angka)) p.b = toNum(r.nilai_chf);
+      if (/^pengeluaran(_ytd)?$/.test(r.jenis_angka)) p.s = toNum(r.nilai_chf);
+    });
+    const serapan = {};
+    Object.values(pair).filter(p => p.b && p.s != null && wbsOps[p.wbs]).sort((x, y) => String(x.bulan).localeCompare(String(y.bulan)))
+      .forEach(p => { serapan[wbsOps[p.wbs]] = { pct: Math.round(p.s / p.b * 1000) / 10, ket: `${p.wbs} ${p.sumber} ${p.bulan}` }; });
+
+    D.Operasi = ops.map(o => {
+      const end = toDate(o.tgl_selesai);
+      return {
+        Kode_operasi: o.operasi_key, Nama_operasi: o.nama, Mekanisme: o.mekanisme, Negara: o.negara_key,
+        Portofolio: o.portofolio, Tanggal_mulai: o.tgl_mulai, Tanggal_berakhir: o.tgl_selesai, Budget_CHF: o.total_budget_chf,
+        Status_operasi: end && end < today() ? "Selesai masa operasi" : (lab[o.status_key] || ""),
+        Langkah: o.langkah_berikutnya, Serapan: serapan[o.operasi_key] || null
+      };
+    });
+
+    const items = [];
+    (T.F_Tenggat || []).forEach(t => items.push({
+      ID: t.tenggat_id, Tab: "Tenggat", Jenis: t.kategori_key, Kode_operasi: t.operasi_key, Nama_operasi: nama[t.operasi_key] || "",
+      Tanggal: t.tgl_jatuh_tempo, Uraian: t.kewajiban, PIC_peran: t.pembuat, Status: t.selesai === "Ya" ? "Selesai" : (lab[t.status_key] || t.catatan || ""),
+      Level_RAG: ragOf(t.tgl_jatuh_tempo, t.selesai === "Ya")
+    }));
+    (T.F_Tindak_Lanjut || []).forEach(a => items.push({
+      ID: a.tindakan_id, Tab: "Tindak lanjut", Jenis: a.prioritas, Kode_operasi: a.operasi_key, Nama_operasi: nama[a.operasi_key] || "",
+      Tanggal: a.tgl_target, Uraian: a.uraian, PIC_peran: "", Status: a.selesai === "Ya" ? "Selesai" : "Terbuka",
+      Level_RAG: ragOf(a.tgl_target, a.selesai === "Ya")
+    }));
+    (T.F_Flag || []).forEach(f => items.push({
+      ID: f.flag_id, Tab: "Flag", Jenis: f.kategori_key, Kode_operasi: f.operasi_key, Nama_operasi: nama[f.operasi_key] || "",
+      Tanggal: "", Uraian: f.isu + (f.mitigasi ? " — Mitigasi: " + f.mitigasi : ""), PIC_peran: f.perlu_apro === "Yes" ? "Perlu APRO" : "",
+      Status: lab[f.status_key] || f.status_key, Level_RAG: f.status_key === "tutup" ? "Abu-abu" : "Amber"
+    }));
+    (T.F_Transfer || []).forEach(t => items.push({
+      ID: t.transfer_id, Tab: "Transfer", Jenis: t.jenis, Kode_operasi: t.operasi_key, Nama_operasi: nama[t.operasi_key] || "",
+      Tanggal: t.tanggal, Uraian: t.jenis, PIC_peran: "", Nilai_CHF: t.nilai_chf, Status: lab[t.status_key] || t.status_key,
+      Level_RAG: t.status_key === "cek" ? "Amber" : "Abu-abu"
+    }));
+    D.Gabungan = items;
+
+    // Gantt: tenggat sebagai milestone per operasi
+    D.Jadwal = (T.F_Tenggat || []).map(t => ({
+      Kode_operasi: t.operasi_key, Uraian: t.kewajiban, Fase: t.kategori_key, PIC_peran: t.pembuat,
+      Selesai_rencana: t.tgl_jatuh_tempo, Status: t.selesai === "Ya" ? "Selesai" : "", Level_RAG: ragOf(t.tgl_jatuh_tempo, t.selesai === "Ya")
+    }));
+  }
+
   async function load() {
     const st = $("#status");
     st.className = "status"; st.textContent = "Memuat data…";
     try {
-      const names = Object.keys(D);
+      const names = Object.keys(C.TABS);
       const res = await Promise.all(names.map(fetchTab));
-      names.forEach((n, i) => D[n] = res[i]);
+      const T = {}; names.forEach((n, i) => T[n] = res[i]);
+      buildFromModel(T);
       fillOpsFilter();
       render();
       st.textContent = `Data dimuat ${new Date().toLocaleString("id-ID")} · ${D.Gabungan.length} item, ${D.Operasi.length} operasi`;
@@ -92,11 +162,16 @@
       const end = toDate(o.Tanggal_berakhir);
       const sisa = end ? Math.round((end - today()) / 864e5) : null;
       const items = D.Gabungan.filter(r => r.Kode_operasi === o.Kode_operasi);
+      const st0 = toDate(o.Tanggal_mulai);
+      const waktu = st0 && end && end > st0 ? Math.max(0, Math.min(100, Math.round((today() - st0) / (end - st0) * 100))) : null;
       const m = items.filter(r => r.Level_RAG === "Merah").length, a = items.filter(r => r.Level_RAG === "Amber").length;
       return `<div class="card"><b>${esc(o.Kode_operasi)}</b><div class="sub">${esc(o.Nama_operasi)}</div>
         <div class="row"><span>${esc(o.Mekanisme || "")} · ${esc(o.Negara || "")}</span><span>${esc(o.Status_operasi || "")}</span></div>
         <div class="row"><span>${fmtDate(toDate(o.Tanggal_mulai))} – ${fmtDate(end)}</span><span>${sisa == null ? "" : sisa >= 0 ? sisa + " hari lagi" : "lewat " + -sisa + " hari"}</span></div>
-        <div class="row"><span>Budget CHF ${fmtNum(toNum(o.Budget_CHF)) || "–"}</span><span><span class="pill Merah">${m}</span> <span class="pill Amber">${a}</span></span></div></div>`;
+        <div class="row"><span>Budget CHF ${fmtNum(toNum(o.Budget_CHF)) || "–"}</span><span><span class="pill Merah">${m}</span> <span class="pill Amber">${a}</span></span></div>
+        ${waktu == null ? "" : `<div class="pbar" title="Waktu berjalan ${waktu}%"><div class="pfill" style="width:${waktu}%"></div>${o.Serapan ? `<div class="pmark" style="left:calc(${Math.min(o.Serapan.pct, 100)}% - 1px)" title="Serapan ${o.Serapan.pct}%"></div>` : ""}</div>
+        <div class="row small"><span>Waktu ${waktu}%</span><span>${o.Serapan ? `Serapan ${String(o.Serapan.pct).replace(".", ",")}% (${esc(o.Serapan.ket)})` : "Serapan: belum ada data"}</span></div>`}
+        ${o.Langkah ? `<div class="next">→ ${esc(o.Langkah)}</div>` : ""}</div>`;
     }).join("") || "<p>Tidak ada operasi.</p>";
   }
 
@@ -257,7 +332,7 @@
   ["#fOps", "#fTab", "#fRag"].forEach(s => $(s).addEventListener("change", render));
   $("#fCari").addEventListener("input", renderItems);
   $("#btnReload").addEventListener("click", load);
-  $("#foot").textContent = "Sumber: Google Sheet DRM Database 5W1H · data dibaca langsung saat halaman dibuka";
+  $("#foot").textContent = "Sumber: Google Sheet DRM Dashboard – Data Model · data dibaca langsung saat halaman dibuka";
 
   load();
 })();

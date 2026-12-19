@@ -1,7 +1,7 @@
 # DRM Dashboard – CCD Jakarta
 
 Dashboard statis (HTML/CSS/JavaScript) untuk GitHub Pages. Data dibaca langsung dari
-Google Sheet **DRM Database 5W1H** lewat link *Publish to web* (CSV) setiap kali halaman dibuka.
+Google Sheet **DRM Dashboard – Data Model** (skema bintang) lewat link *Publish to web* (CSV) setiap kali halaman dibuka.
 Ubah Sheet → refresh halaman → dashboard ikut berubah. Tidak ada data yang disimpan di repo ini.
 
 ## Struktur
@@ -14,12 +14,15 @@ assets/         logo/ikon (opsional)
 ```
 
 ## Tab yang dibaca
-| Tab       | Dipakai untuk |
-|-----------|---------------|
-| Operasi   | kartu operasi, batang periode di Gantt |
-| Jadwal    | batang/milestone di Gantt (Mulai_rencana – Selesai_rencana) |
-| Gabungan  | KPI, daftar Merah/Amber, tabel semua item |
+| Tab | Dipakai untuk |
+|---|---|
+| D_Operasi | kartu operasi, bar waktu, periode di Gantt |
+| D_Proyek_WBS, F_Keuangan | serapan budget per operasi (penanda di kartu) |
+| D_Status | label status |
+| F_Tenggat | daftar perhatian, milestone di Gantt |
+| F_Tindak_Lanjut, F_Flag, F_Transfer | daftar perhatian dan tabel semua item |
 
+Merah = tenggat lewat; Amber = tenggat <= 21 hari (AMBER_HARI di config.js) atau flag terbuka; Hijau = aman; Abu-abu = selesai.
 Kalau gid tab berubah atau ada tab baru, ubah `js/config.js`.
 
 ## Coba di komputer
@@ -30,6 +33,6 @@ Buka `index.html` lewat server lokal (bukan klik dua kali), misalnya:
 GitHub → Settings → Pages → Branch `main` / `(root)` → Save.
 
 ## Catatan keamanan
-GitHub Pages dan *Publish to web* bersifat publik. Publikasikan hanya tab yang aman
-(File → Bagikan → Publikasikan ke web → pilih tab: Operasi, Jadwal, Gabungan),
-bukan seluruh dokumen. Tab Pihak (kontak) dan Keuangan sebaiknya tidak dipublikasikan.
+GitHub Pages, repo ini dan *Publish to web* bersifat publik: siapa pun yang punya atau menemukan link bisa membaca isi
+sheet yang dipublikasikan (seluruh dokumen, termasuk keuangan). Hentikan lewat File → Bagikan → Publikasikan ke web →
+Konten yang dipublikasikan & setelan → Hentikan publikasi.
