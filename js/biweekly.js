@@ -134,14 +134,14 @@ window.dcDocx = (() => {
       let body = table(9214, W1, [
         cell(W1[0], red('Delegation:'), { fill: 'C00000' }) + cell(W1[1], red(rep.delegation, true), { fill: 'C00000' }),
         cell(W1[0], red('Date:'), { fill: 'C00000' }) + cell(W1[1], red(rep.dateLabel, true), { fill: 'C00000' }),
-        cell(9214, p(run('Flags & mitigation measures: ', { b: true, i: true }) + run('1-3 new risks or challenges within this reporting period, and any existing or planned mitigation measures to address the risk(s).', { i: true, sz: 20 })) + bullets(rep.delFlags, '-') + p('') + p(run('Key operational highlights: ', { b: true, i: true }) + run('2-5 operational updates and achievements within this reporting period, related to activity implementation, reporting commitments, finance, procurement, HR, funding, etc.', { i: true, sz: 20 })) + bullets(rep.delHl, '-'), { span: 2, fill: 'D9D9D9' }),
+        cell(9214, p(run('Key operational highlights: ', { b: true, i: true }) + run('2-5 operational updates and achievements within this reporting period, related to activity implementation, reporting commitments, finance, procurement, HR, funding, etc.', { i: true, sz: 20 })) + bullets(rep.delHl, '-') + p('') + p(run('Flags & mitigation measures: ', { b: true, i: true }) + run('1-3 new risks or challenges within this reporting period, and any existing or planned mitigation measures to address the risk(s).', { i: true, sz: 20 })) + bullets(rep.delFlags, '-'), { span: 2, fill: 'D9D9D9' }),
       ]);
       body += p('');
       const head = (o) => p(run(o.code + ' ', { b: true, color: 'FF0000' }), { after: 0 }) + p(run(o.name, { b: true }), { after: 0 })
         + (o.am ? p(run('Appeal Manager:', { b: true }) + run(' ' + o.am), { after: 0 }) : '')
         + (o.pm ? p(run('Project Manager:', { b: true }) + run(' ' + o.pm), { after: 0 }) : '')
         + (o.tf ? p(run('Time Frame:', { b: true }) + run(' ' + o.tf), { after: 0 }) : '');
-      const right = (o) => p(run('Flags and mitigation measures:', { b: true })) + bullets(o.flags, o.noChange ? 'No changes since last reporting period.' : 'N/A') + p('') + p(run('Key operational highlights:', { b: true })) + bullets(o.highlights, o.noChange ? 'No changes since last reporting period.' : '-');
+      const right = (o) => p(run('Key operational highlights:', { b: true })) + bullets(o.highlights, o.noChange ? 'No changes since last reporting period.' : '-') + p('') + p(run('Flags and mitigation measures:', { b: true })) + bullets(o.flags, o.noChange ? 'No changes since last reporting period.' : 'N/A');
       const sec = (title) => cell(W2[0], p(run(title, { b: true }), { after: 0 }), { fill: 'D9D9D9' }) + cell(W2[1], p(''), { fill: 'D9D9D9' });
       const rows = [sec('Active Operations:')];
       rep.ops.filter((o) => o.part !== 'Active EAPs/sEAPs').forEach((o) => rows.push(cell(W2[0], head(o)) + cell(W2[1], right(o))));

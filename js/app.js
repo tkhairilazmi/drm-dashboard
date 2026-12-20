@@ -46,7 +46,7 @@
       "Segera / lewat": "Urgent / overdue", "≤ 3 minggu": "≤ 3 weeks", "Perlu dicek": "To check", "Terjadwal / aman": "Scheduled / on track",
       "Cocok": "Matched", "Sudah cair": "Disbursed", "Terjadwal": "Scheduled", "Alokasi (informasi)": "Allocation (info)", "Belum dialokasikan": "Not allocated",
       "Terbuka": "Open", "Selesai": "Done", "Selesai masa operasi": "Operation period ended", "Perlu APRO": "APRO needed",
-      "Tenggat": "Deadline", "Tindak lanjut": "Follow-up", "Kalender": "Calendar", "Semua": "All", mitig: "Mitigation", all_port: "All portfolios", "Emergency Response": "Emergency Response", "Emergency Preparedness": "Emergency Preparedness", "Program Development": "Program Development", "Manajemen Unit": "Unit Management", activities: "activities", click_chip: "Click a project code to see its details; click again to close."
+      "Tenggat": "Deadline", "Tindak lanjut": "Follow-up", "Kalender": "Calendar", "Semua": "All", mitig: "Mitigation", all_port: "All portfolios", "Emergency Response": "Emergency Response", "Emergency Preparedness": "Emergency Preparedness", "Program Development": "Program Development", "Manajemen Unit": "Unit Management", activities: "activities", budget_op: "Total budget", budget_ns: "NS (PFA)", click_chip: "Click a project code to see its details; click again to close."
     },
     id: {
       sub: "CCD Jakarta · sumber: Google Sheet", nav_sum: "Ringkasan", nav_items: "Semua item", nav_bw: "Bi-weekly APRO", loading: "Memuat data…",
@@ -61,7 +61,7 @@
       edit: "Ubah status di Google Sheet", overdue: "lewat", due: "tenggat", time: "Waktu", absorb: "Serapan", no_absorb: "Serapan: belum ada data",
       days_left: "hari lagi", late: "lewat", days: "hari", no_ops: "Tidak ada operasi.", no_data: "Tidak ada data.", no_alert: "Tidak ada item Merah atau Amber.",
       foot: "Sumber: Google Sheet DRM Dashboard – Data Model · data dibaca langsung saat halaman dibuka",
-      "Not started": "Belum mulai", "On progress": "Sedang berjalan", Delayed: "Terlambat", mitig: "Mitigasi", all_port: "Semua portofolio", activities: "kegiatan", click_chip: "Klik kode proyek untuk melihat detailnya; klik lagi untuk menutup."
+      "Not started": "Belum mulai", "On progress": "Sedang berjalan", Delayed: "Terlambat", mitig: "Mitigasi", all_port: "Semua portofolio", activities: "kegiatan", budget_op: "Total budget", budget_ns: "NS (PFA)", click_chip: "Klik kode proyek untuk melihat detailnya; klik lagi untuk menutup."
     }
   };
   let LANG = "id";
@@ -122,7 +122,7 @@
       const end = toDate(o.tgl_selesai);
       return {
         Kode_operasi: o.operasi_key, Nama_operasi: L(o, "nama"), Portofolio: o.portofolio, Mekanisme: o.mekanisme, Negara: o.negara_key,
-        Portofolio: o.portofolio, Tanggal_mulai: o.tgl_mulai, Tanggal_berakhir: o.tgl_selesai, Budget_CHF: o.total_budget_chf,
+        Portofolio: o.portofolio, Tanggal_mulai: o.tgl_mulai, Tanggal_berakhir: o.tgl_selesai, Budget_CHF: o.total_budget_chf, Budget_NS: o.budget_ns_chf,
         Status_operasi: end && end < today() ? T("Selesai masa operasi") : (lab[o.status_key] || ""),
         Langkah: LANG === "en" && o.langkah_en ? o.langkah_en : o.langkah_berikutnya, Serapan: serapan[o.operasi_key] || null
       };
@@ -267,7 +267,7 @@
       return `<div class="card"><b>${esc(o.Kode_operasi)}</b><div class="sub">${esc(o.Nama_operasi)}</div>
         <div class="row"><span>${esc(o.Mekanisme || "")} · ${esc(o.Negara || "")}</span><span>${esc(o.Status_operasi || "")}</span></div>
         <div class="row"><span>${fmtDate(toDate(o.Tanggal_mulai))} – ${fmtDate(end)}</span><span>${sisa == null ? "" : sisa >= 0 ? sisa + " " + T("days_left") : T("late") + " " + -sisa + " " + T("days")}</span></div>
-        <div class="row"><span>Budget CHF ${fmtNum(toNum(o.Budget_CHF)) || "–"}</span><span><span class="pill Merah">${m}</span> <span class="pill Amber">${a}</span></span></div>
+        <div class="row"><span>${T("budget_op")} CHF ${fmtNum(toNum(o.Budget_CHF)) || "–"}${toNum(o.Budget_NS) ? ` · ${T("budget_ns")} CHF ${fmtNum(toNum(o.Budget_NS))}` : ""}</span><span><span class="pill Merah">${m}</span> <span class="pill Amber">${a}</span></span></div>
         ${waktu == null ? "" : `<div class="pbar" title="Waktu berjalan ${waktu}%"><div class="pfill" style="width:${waktu}%"></div>${o.Serapan ? `<div class="pmark" style="left:calc(${Math.min(o.Serapan.pct, 100)}% - 1px)" title="Serapan ${o.Serapan.pct}%"></div>` : ""}</div>
         <div class="row small"><span>${T("time")} ${waktu}%</span><span>${o.Serapan ? `${T("absorb")} ${o.Serapan.pct.toLocaleString(LOC())}% (${esc(o.Serapan.ket)})` : T("no_absorb")}</span></div>`}
         ${o.Langkah ? `<div class="next">→ ${esc(o.Langkah)}</div>` : ""}</div>`;
