@@ -168,7 +168,7 @@
       D.raw = TB; D.loadedAt = new Date();
       buildFromModel(TB);
       const OV = getOverrides();
-      D.Prioritas = (TB.F_Prioritas || []).map((p, i) => ({ ...p, _row: i + 2, ...(OV[p.prioritas_id] ? { status: OV[p.prioritas_id] } : {}) })).filter(p => p.tugas && p.selesai !== "Ya" && !/^(Completed|Cancelled)$/i.test(p.status || ""));
+      D.Prioritas = (TB.F_Prioritas || []).map((p, i) => ({ ...p, _row: i + 2, ...(OV[p.prioritas_id] ? { status: OV[p.prioritas_id] } : {}) })).filter(p => p.tugas);
       fillOpsFilter();
       render();
       st.textContent = `${T("loaded")} ${D.loadedAt.toLocaleString(LOC())} · ${D.Gabungan.length} ${T("items")}, ${D.Operasi.length} ${T("ops")}`;
@@ -224,15 +224,16 @@
     const upd = D.Prioritas.map(p => p.tanggal_update).filter(Boolean).sort().pop();
     $("#prioUpd").textContent = upd ? `${T("upd")} ${fmtDate(toDate(upd))} · ${T("upd_hint")}` : T("no_prio");
     const H = ["Hari ini", "Minggu ini", "Bulan ini"];
-    const ord = p => (p.prioritas || "P9") + (toDate(p.tenggat) ? toDate(p.tenggat).toISOString() : "9");
+    const isDone = p => p.selesai === "Ya" || /^(Completed|Cancelled)$/i.test(p.status || "");
+    const ord = p => (isDone(p) ? "1" : "0") + (p.prioritas || "P9") + (toDate(p.tenggat) ? toDate(p.tenggat).toISOString() : "9");
     const editUrl = r => C.SHEET_EDIT_URL ? `${C.SHEET_EDIT_URL}#gid=${C.TABS.F_Prioritas}&range=J${r}` : "";
     $("#prio").innerHTML = H.map(hz => {
       const list = rows.filter(p => (p.horizon || "Minggu ini") === hz).sort((x, y) => ord(x).localeCompare(ord(y)));
-      return `<div class="pcol"><h3>${T(hz)} <span class="n">${list.length}</span></h3>${list.map(p => {
+      return `<div class="pcol"><h3>${T(hz)} <span class="n">${list.filter(p => !isDone(p)).length}</span></h3>${list.map(p => {
         const d = toDate(p.tenggat), lewat = d && d < today();
         const st = p.status || "Not started";
         const url = C.WEBAPP_URL ? "" : editUrl(p._row);
-        return `<div class="pitem ${esc(p.prioritas)}"><span class="pp">${esc(p.prioritas)}</span><div class="pbody"><div>${esc(L(p, "tugas"))}</div>
+        return `<div class="pitem ${esc(p.prioritas)}${isDone(p) ? " done" : ""}"><span class="pp">${esc(p.prioritas)}</span><div class="pbody"><div>${esc(L(p, "tugas"))}</div>
           <div class="pm"><span class="pst ${esc(st.replace(/\s+/g, ""))}">${esc(T(st))}</span> ${[T(p.operasi_key), T(p.sumber), d ? (lewat ? T("overdue") : T("due")) + " " + fmtDate(d) : "", p.peran_terkait].filter(Boolean).map(esc).join(" · ")}</div></div>
           ${C.WEBAPP_URL ? `<button class="pedit" data-pid="${esc(p.prioritas_id)}" title="${esc(T("edit"))}">✎</button>` : url ? `<a class="pedit" href="${url}" target="_blank" rel="noopener" title="${esc(T("edit"))}">✎</a>` : ""}</div>`;
       }).join("") || `<div class="pm">${T("none")}</div>`}</div>`;
@@ -272,7 +273,7 @@
       sel.disabled = true;
       try {
         if (await sendStatus(id, sel.value)) { item.status = sel.value; setOverride(id, sel.value);
-          if (/^(Completed|Cancelled)$/.test(sel.value)) D.Prioritas = D.Prioritas.filter(p => p !== item); }
+          item.selesai = /^(Completed|Cancelled)$/.test(sel.value) ? "Ya" : ""; }
       } catch (er) { alert(T("save_fail")); }
       renderPrioritas();
     });

@@ -122,3 +122,8 @@ footer{padding:10px 20px 30px;font-size:12px;color:var(--ink3);text-align:center
 
 .pitem button.pedit{border:0;background:none;cursor:pointer}
 .pstatus{font-size:12px;padding:2px 4px;border-radius:6px;border:1px solid var(--ring);background:var(--s1);color:var(--ink);height:fit-content}
+
+/* Tugas selesai/dibatalkan: dicoret, warna redup, di bawah daftar */
+.pitem.done .pbody>div:first-child{text-decoration:line-through;color:var(--ink3)}
+.pitem.done .pp{opacity:.45}
+.pst.Completed{border-color:var(--Hijau);color:var(--Hijau)}.pst.Cancelled{color:var(--ink3)}
