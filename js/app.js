@@ -46,7 +46,7 @@
       "Segera / lewat": "Urgent / overdue", "≤ 3 minggu": "≤ 3 weeks", "Perlu dicek": "To check", "Terjadwal / aman": "Scheduled / on track",
       "Cocok": "Matched", "Sudah cair": "Disbursed", "Terjadwal": "Scheduled", "Alokasi (informasi)": "Allocation (info)", "Belum dialokasikan": "Not allocated",
       "Terbuka": "Open", "Selesai": "Done", "Selesai masa operasi": "Operation period ended", "Perlu APRO": "APRO needed",
-      "Tenggat": "Deadline", "Tindak lanjut": "Follow-up", "Kalender": "Calendar", "Semua": "All", mitig: "Mitigation", all_port: "All portfolios", "Emergency Response": "Emergency Response", "Emergency Preparedness": "Emergency Preparedness", "Program Development": "Program Development", "Manajemen Unit": "Unit Management", activities: "activities", budget_op: "Total budget", budget_ns: "NS (PFA)", click_chip: "Click a project code to see its details; click again to close."
+      "Tenggat": "Deadline", "Tindak lanjut": "Follow-up", "Kalender": "Calendar", "Semua": "All", mitig: "Mitigation", all_port: "All portfolios", "Emergency Response": "Emergency Response", "Emergency Preparedness": "Emergency Preparedness", "Program Development": "Program Development", "Manajemen Unit": "Unit Management", activities: "activities", budget_op: "Total budget", budget_ns: "NS (PFA)", ask_pin: "Masukkan PIN status", bad_pin: "PIN salah.", locked: "Terlalu banyak PIN salah. Coba lagi 15 menit lagi.", save_fail: "Status tidak tersimpan", Completed: "Selesai", Cancelled: "Dibatalkan", ask_pin: "Enter your status PIN", bad_pin: "Wrong PIN.", locked: "Too many wrong PINs. Try again in 15 minutes.", save_fail: "Status not saved", Completed: "Completed", Cancelled: "Cancelled", click_chip: "Click a project code to see its details; click again to close."
     },
     id: {
       sub: "CCD Jakarta · sumber: Google Sheet", nav_sum: "Ringkasan", nav_items: "Semua item", nav_bw: "Bi-weekly APRO", loading: "Memuat data…",
@@ -167,7 +167,8 @@
       const TB = {}; names.forEach((n, i) => TB[n] = res[i]);
       D.raw = TB; D.loadedAt = new Date();
       buildFromModel(TB);
-      D.Prioritas = (TB.F_Prioritas || []).map((p, i) => ({ ...p, _row: i + 2 })).filter(p => p.tugas && p.selesai !== "Ya" && !/^(Completed|Cancelled)$/i.test(p.status || ""));
+      const OV = getOverrides();
+      D.Prioritas = (TB.F_Prioritas || []).map((p, i) => ({ ...p, _row: i + 2, ...(OV[p.prioritas_id] ? { status: OV[p.prioritas_id] } : {}) })).filter(p => p.tugas && p.selesai !== "Ya" && !/^(Completed|Cancelled)$/i.test(p.status || ""));
       fillOpsFilter();
       render();
       st.textContent = `${T("loaded")} ${D.loadedAt.toLocaleString(LOC())} · ${D.Gabungan.length} ${T("items")}, ${D.Operasi.length} ${T("ops")}`;
@@ -230,13 +231,53 @@
       return `<div class="pcol"><h3>${T(hz)} <span class="n">${list.length}</span></h3>${list.map(p => {
         const d = toDate(p.tenggat), lewat = d && d < today();
         const st = p.status || "Not started";
-        const url = editUrl(p._row);
+        const url = C.WEBAPP_URL ? "" : editUrl(p._row);
         return `<div class="pitem ${esc(p.prioritas)}"><span class="pp">${esc(p.prioritas)}</span><div class="pbody"><div>${esc(L(p, "tugas"))}</div>
           <div class="pm"><span class="pst ${esc(st.replace(/\s+/g, ""))}">${esc(T(st))}</span> ${[T(p.operasi_key), T(p.sumber), d ? (lewat ? T("overdue") : T("due")) + " " + fmtDate(d) : "", p.peran_terkait].filter(Boolean).map(esc).join(" · ")}</div></div>
-          ${url ? `<a class="pedit" href="${url}" target="_blank" rel="noopener" title="${esc(T("edit"))}">✎</a>` : ""}</div>`;
+          ${C.WEBAPP_URL ? `<button class="pedit" data-pid="${esc(p.prioritas_id)}" title="${esc(T("edit"))}">✎</button>` : url ? `<a class="pedit" href="${url}" target="_blank" rel="noopener" title="${esc(T("edit"))}">✎</a>` : ""}</div>`;
       }).join("") || `<div class="pm">${T("none")}</div>`}</div>`;
     }).join("");
   }
+
+  /* ---------- Ubah status langsung dari dashboard (Web App Apps Script + PIN) ---------- */
+  const STATUSES = ["Not started", "On progress", "Delayed", "Completed", "Cancelled"];
+  function getOverrides() {
+    try {
+      const o = JSON.parse(localStorage.getItem("drmStatusOV") || "{}"), now = Date.now(), r = {};
+      Object.keys(o).forEach(k => { if (now - o[k].t < 15 * 60 * 1000) r[k] = o[k].s; });
+      return r;
+    } catch (e) { return {}; }
+  }
+  function setOverride(id, s) {
+    try { const o = JSON.parse(localStorage.getItem("drmStatusOV") || "{}"); o[id] = { s, t: Date.now() }; localStorage.setItem("drmStatusOV", JSON.stringify(o)); } catch (e) {}
+  }
+  async function sendStatus(id, status) {
+    let pin = ""; try { pin = localStorage.getItem("drmPin") || ""; } catch (e) {}
+    if (!pin) { pin = (prompt(T("ask_pin")) || "").trim(); if (!pin) return false; }
+    const res = await fetch(C.WEBAPP_URL, { method: "POST", body: JSON.stringify({ pin, id, status }) });
+    const j = await res.json();
+    if (j.ok) { try { localStorage.setItem("drmPin", pin); } catch (e) {} return true; }
+    if (j.error === "pin") { try { localStorage.removeItem("drmPin"); } catch (e) {} alert(T("bad_pin")); }
+    else if (j.error === "locked") alert(T("locked"));
+    else alert(T("save_fail") + " (" + j.error + ")");
+    return false;
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("button.pedit"); if (!b) return;
+    const id = b.dataset.pid, item = D.Prioritas.find(p => p.prioritas_id === id); if (!item) return;
+    const sel = document.createElement("select"); sel.className = "pstatus";
+    sel.innerHTML = STATUSES.map(s => `<option value="${s}"${s === (item.status || "Not started") ? " selected" : ""}>${esc(T(s))}</option>`).join("");
+    b.replaceWith(sel); sel.focus();
+    sel.addEventListener("change", async () => {
+      sel.disabled = true;
+      try {
+        if (await sendStatus(id, sel.value)) { item.status = sel.value; setOverride(id, sel.value);
+          if (/^(Completed|Cancelled)$/.test(sel.value)) D.Prioritas = D.Prioritas.filter(p => p !== item); }
+      } catch (er) { alert(T("save_fail")); }
+      renderPrioritas();
+    });
+    sel.addEventListener("blur", () => setTimeout(() => { if (!sel.disabled && document.body.contains(sel)) renderPrioritas(); }, 200));
+  });
 
   /* ---------- Ringkasan ---------- */
   function renderRingkasan() {

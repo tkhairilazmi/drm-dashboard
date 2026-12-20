@@ -119,3 +119,6 @@ footer{padding:10px 20px 30px;font-size:12px;color:var(--ink3);text-align:center
 .sdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--Abu)}
 .sdot.Merah{background:var(--Merah)}.sdot.Amber{background:var(--Amber)}.sdot.Hijau{background:var(--Hijau)}
 .portbox .detail{margin-top:10px;grid-template-columns:minmax(0,520px)}
+
+.pitem button.pedit{border:0;background:none;cursor:pointer}
+.pstatus{font-size:12px;padding:2px 4px;border-radius:6px;border:1px solid var(--ring);background:var(--s1);color:var(--ink);height:fit-content}

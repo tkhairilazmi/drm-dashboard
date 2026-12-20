@@ -17,5 +17,6 @@ window.DRM_CONFIG = {
     D_Periode:       2104057650
   },
   SHEET_EDIT_URL: "https://docs.google.com/spreadsheets/d/1w_eRN_MXtgHgCW5miEqJTiavLTJB79txgdJk1qTubWI/edit",  // tombol edit: hanya bisa dibuka akun yang punya akses
+  WEBAPP_URL: "https://script.google.com/macros/s/AKfycbxbVEU6i1vbOt_QszyWsBWD8Xt96Vhx_t_wnibrhi4oj4Qmu_B5Mb9yiwXv24I34-QTAA/exec",   // URL Web App Apps Script untuk ubah status (kosong = tombol ✎ membuka Google Sheet)
   AMBER_HARI: 21   // tenggat <= 21 hari lagi = Amber
 };
