@@ -13,6 +13,7 @@ window.DRM_CONFIG = {
     F_Tenggat:       1927363526,
     F_Tindak_Lanjut: 49836914,
     F_Prioritas:     777000001,
+    F_Fase:          777000002,   // fase & milestone Gantt
     F_Laporan_Operasi: 2022246919,   // isian Kobo bi-weekly
     D_Periode:       2104057650
   },

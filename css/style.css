@@ -127,3 +127,26 @@ footer{padding:10px 20px 30px;font-size:12px;color:var(--ink3);text-align:center
 .pitem.done .pbody>div:first-child{text-decoration:line-through;color:var(--ink3)}
 .pitem.done .pp{opacity:.45}
 .pst.Completed{border-color:var(--Hijau);color:var(--Hijau)}.pst.Cancelled{color:var(--ink3)}
+
+/* Gantt per jalur */
+:root{--lDREF:#185FA5;--lDana:#0F6E56;--lLaporan:#BA7517;--lLapangan:#7F77DD;--lMonitoring:#5F5E5A}
+.gantt .L-DREF{fill:var(--lDREF);stroke:var(--lDREF)}.gantt .L-Dana{fill:var(--lDana);stroke:var(--lDana)}
+.gantt .L-Laporan{fill:var(--lLaporan);stroke:var(--lLaporan)}.gantt .L-Lapangan{fill:var(--lLapangan);stroke:var(--lLapangan)}
+.gantt .L-Monitoring{fill:var(--lMonitoring);stroke:var(--lMonitoring)}
+.gantt .gbar{fill-opacity:.85;stroke-width:1}.gantt .gdm{stroke-width:1.5}
+.gantt .tbc{fill:var(--s1);stroke-dasharray:3 2;stroke-width:1.5}
+.gantt .done{opacity:.35}
+.gantt .gdm.st-Merah{stroke:var(--Merah);stroke-width:3}.gantt .gdm.st-Amber{stroke:var(--Amber);stroke-width:3}
+.gantt .lanetx{fill:var(--ink2,var(--ink));font-size:11.5px;font-weight:600}
+.gantt .donetx{fill:var(--ink3);text-decoration:line-through}
+.lanebtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ring);background:var(--s1);color:var(--ink);border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}
+.lanebtn i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.lanebtn.L-DREF i{background:var(--lDREF)}.lanebtn.L-Dana i{background:var(--lDana)}.lanebtn.L-Laporan i{background:var(--lLaporan)}
+.lanebtn.L-Lapangan i{background:var(--lLapangan)}.lanebtn.L-Monitoring i{background:var(--lMonitoring)}
+.lanebtn.off{opacity:.4;text-decoration:line-through}
+.lgsep{width:1px;height:16px;background:var(--line);display:inline-block}
+.dm-sw{display:inline-block;width:9px;height:9px;transform:rotate(45deg);margin-right:6px;vertical-align:middle;background:var(--Abu)}
+.dm-sw.hollow{background:transparent;border:1.5px dashed var(--ink3)}.dm-sw.Merah{background:transparent;border:2.5px solid var(--Merah)}
+.dm-sw.Amber{background:transparent;border:2.5px solid var(--Amber)}.dm-sw.done{opacity:.35;background:var(--ink3)}
+.gantt .komptx{font-size:11.5px;font-weight:600;fill:var(--ink)}
+.gantt .kbr{fill:none!important;stroke-width:2}

@@ -30,10 +30,10 @@
   /* ---------- Bahasa / Language ---------- */
   const DICT = {
     en: {
-      sub: "CCD Jakarta · source: Google Sheet", nav_sum: "Summary", nav_items: "All items", nav_bw: "Bi-weekly APRO", loading: "Loading data…",
+      sub: "CCD Jakarta", nav_sum: "Summary", nav_items: "All items", nav_bw: "Bi-weekly APRO", loading: "Loading data…",
       h_prio: "My priorities", h_alert: "Needs attention (Red & Amber)", lg_red: "Red (overdue)", lg_amber: "Amber (deadline approaching)",
       lg_hint: "Hover for details, click a bar to see the list", as_table: "Show as table", h_ops: "Operations & initiatives by portfolio",
-      g_ops: "Operation period", g_done: "Done / no date", today: "Today", search: "Search description, PIC, status…",
+      g_ops: "Operation period", lane_DREF: "DREF cycle (IFRC)", lane_Dana: "PFA & funds", lane_Laporan: "NS reports", lane_Lapangan: "Field activities", lane_Monitoring: "Monitoring & coordination", g_tbc: "Date not confirmed", g_nodate: "date not set", g_done: "Done / no date", today: "Today", search: "Search description, PIC, status…",
       Merah: "Red", Hijau: "Green", "Abu-abu": "Grey", all_ops: "All operations", all_tabs: "All tabs", all_rag: "All RAG",
       "Hari ini": "Today", "Minggu ini": "This week", "Bulan ini": "This month", none: "None.",
       k_active: "Active operations", k_red: "Red (overdue)", k_amber: "Amber (≤ threshold days)", k_green: "Green", k_total: "Total items",
@@ -41,7 +41,7 @@
       upd: "Updated", upd_hint: "type \"update prioritas\" to Claude to refresh", no_prio: "No priority list yet · type \"update prioritas\" to Claude",
       edit: "Change status in Google Sheet", overdue: "overdue", due: "due", time: "Time", absorb: "Absorption", no_absorb: "Absorption: no data yet",
       days_left: "days left", late: "overdue by", days: "days", no_ops: "No operations.", no_data: "No data.", no_alert: "No Red or Amber items.",
-      foot: "Source: Google Sheet DRM Dashboard – Data Model · data read live when the page opens",
+      foot: "Source: Google Sheet DRM Dashboard – Data Model · data read live when the page opens · Developed by T. Khairil Azmi",
       "Not started": "Not started", "On progress": "On progress", Delayed: "Delayed",
       "Segera / lewat": "Urgent / overdue", "≤ 3 minggu": "≤ 3 weeks", "Perlu dicek": "To check", "Terjadwal / aman": "Scheduled / on track",
       "Cocok": "Matched", "Sudah cair": "Disbursed", "Terjadwal": "Scheduled", "Alokasi (informasi)": "Allocation (info)", "Belum dialokasikan": "Not allocated",
@@ -49,10 +49,10 @@
       "Tenggat": "Deadline", "Tindak lanjut": "Follow-up", "Kalender": "Calendar", "Semua": "All", mitig: "Mitigation", all_port: "All portfolios", "Emergency Response": "Emergency Response", "Emergency Preparedness": "Emergency Preparedness", "Program Development": "Program Development", "Manajemen Unit": "Unit Management", activities: "activities", budget_op: "Total budget", budget_ns: "NS (PFA)", ask_pin: "Masukkan PIN status", bad_pin: "PIN salah.", locked: "Terlalu banyak PIN salah. Coba lagi 15 menit lagi.", save_fail: "Status tidak tersimpan", Completed: "Selesai", Cancelled: "Dibatalkan", ask_pin: "Enter your status PIN", bad_pin: "Wrong PIN.", locked: "Too many wrong PINs. Try again in 15 minutes.", save_fail: "Status not saved", Completed: "Completed", Cancelled: "Cancelled", click_chip: "Click a project code to see its details; click again to close."
     },
     id: {
-      sub: "CCD Jakarta · sumber: Google Sheet", nav_sum: "Ringkasan", nav_items: "Semua item", nav_bw: "Bi-weekly APRO", loading: "Memuat data…",
+      sub: "CCD Jakarta", nav_sum: "Ringkasan", nav_items: "Semua item", nav_bw: "Bi-weekly APRO", loading: "Memuat data…",
       h_prio: "Prioritas saya", h_alert: "Perlu perhatian (Merah & Amber)", lg_red: "Merah (lewat tenggat)", lg_amber: "Amber (mendekati tenggat)",
       lg_hint: "Arahkan kursor untuk detail, klik batang untuk melihat daftarnya", as_table: "Tampilkan sebagai tabel", h_ops: "Operasi & inisiatif per portofolio",
-      g_ops: "Periode operasi", g_done: "Selesai / tanpa tanggal", today: "Hari ini", search: "Cari uraian, PIC, status…",
+      g_ops: "Periode operasi", lane_DREF: "Siklus DREF (IFRC)", lane_Dana: "Kontrak & dana PMI", lane_Laporan: "Laporan NS", lane_Lapangan: "Kegiatan lapangan", lane_Monitoring: "Monitoring & koordinasi", g_tbc: "Tanggal belum pasti", g_nodate: "tanggal belum diisi", g_done: "Selesai / tanpa tanggal", today: "Hari ini", search: "Cari uraian, PIC, status…",
       Merah: "Merah", Hijau: "Hijau", "Abu-abu": "Abu-abu", all_ops: "Semua operasi", all_tabs: "Semua tab", all_rag: "Semua RAG",
       "Hari ini": "Hari ini", "Minggu ini": "Minggu ini", "Bulan ini": "Bulan ini", none: "Tidak ada.",
       k_active: "Operasi aktif", k_red: "Merah (lewat tenggat)", k_amber: "Amber (≤ ambang hari)", k_green: "Hijau", k_total: "Total item",
@@ -60,7 +60,7 @@
       upd: "Diperbarui", upd_hint: "ketik \"update prioritas\" ke Claude untuk memperbarui", no_prio: "Belum ada daftar prioritas · ketik \"update prioritas\" ke Claude",
       edit: "Ubah status di Google Sheet", overdue: "lewat", due: "tenggat", time: "Waktu", absorb: "Serapan", no_absorb: "Serapan: belum ada data",
       days_left: "hari lagi", late: "lewat", days: "hari", no_ops: "Tidak ada operasi.", no_data: "Tidak ada data.", no_alert: "Tidak ada item Merah atau Amber.",
-      foot: "Sumber: Google Sheet DRM Dashboard – Data Model · data dibaca langsung saat halaman dibuka",
+      foot: "Sumber: Google Sheet DRM Dashboard – Data Model · data dibaca langsung saat halaman dibuka · Developed by T. Khairil Azmi",
       "Not started": "Belum mulai", "On progress": "Sedang berjalan", Delayed: "Terlambat", mitig: "Mitigasi", all_port: "Semua portofolio", activities: "kegiatan", budget_op: "Total budget", budget_ns: "NS (PFA)", click_chip: "Klik kode proyek untuk melihat detailnya; klik lagi untuk menutup."
     }
   };
@@ -152,9 +152,10 @@
     D.Gabungan = items;
 
     // Gantt: tenggat sebagai milestone per operasi
+    D.Fase = (TT.F_Fase || []).filter(f => f.operasi_key);
     D.Jadwal = (TT.F_Tenggat || []).map(t => ({
       Kode_operasi: t.operasi_key, Uraian: L(t, "kewajiban"), Fase: t.kategori_key, PIC_peran: t.pembuat,
-      Selesai_rencana: t.tgl_jatuh_tempo, Status: t.selesai === "Ya" ? T("Selesai") : "", Level_RAG: ragOf(t.tgl_jatuh_tempo, t.selesai === "Ya")
+      Selesai_rencana: t.tgl_jatuh_tempo, Jalur: t.jalur, Done: t.selesai === "Ya", Catatan: L(t, "catatan"), Status: t.selesai === "Ya" ? T("Selesai") : "", Level_RAG: ragOf(t.tgl_jatuh_tempo, t.selesai === "Ya")
     }));
   }
 
@@ -163,7 +164,7 @@
     st.className = "status"; st.textContent = T("loading");
     try {
       const names = Object.keys(C.TABS);
-      const res = await Promise.all(names.map(fetchTab));
+      const res = await Promise.all(names.map(n => n === "F_Fase" ? fetchTab(n).catch(() => []) : fetchTab(n)));
       const TB = {}; names.forEach((n, i) => TB[n] = res[i]);
       D.raw = TB; D.loadedAt = new Date();
       buildFromModel(TB);
@@ -415,46 +416,95 @@
   });
 
   /* ---------- Gantt (SVG) ---------- */
+  /* ---------- Gantt per jalur (siklus DREF, dana, laporan, lapangan, monitoring) ---------- */
+  const LANES = ["DREF", "Dana", "Laporan", "Lapangan", "Monitoring"];
+  const LANE_OF_KAT = { tgt_laporan: "Laporan", tgt_publikasi: "DREF", tgt_transfer: "Dana", tgt_pembayaran: "Lapangan", tgt_rapat: "Monitoring", tgt_akhir_operasi: "Dana" };
+  let HIDE_LANES = (() => { try { return JSON.parse(localStorage.getItem("drmLaneHide") || "[]"); } catch (e) { return []; } })();
+
+  function renderGanttLegend() {
+    const el = $("#gLegend"); if (!el) return;
+    el.innerHTML = LANES.map(l => `<button type="button" class="lanebtn L-${l}${HIDE_LANES.includes(l) ? " off" : ""}" data-lane="${l}"><i></i>${esc(T("lane_" + l))}</button>`).join("") +
+      `<span class="lgsep"></span><span><i class="dm-sw hollow"></i>${esc(T("g_tbc"))}</span><span><i class="dm-sw Merah"></i>${esc(T("lg_red"))}</span><span><i class="dm-sw Amber"></i>Amber</span><span><i class="dm-sw done"></i>${esc(T("Selesai"))}</span><span><i class="today-sw"></i>${esc(T("today"))}</span>`;
+  }
+
+  function ganttItems(o) {
+    const k = o.Kode_operasi, out = [];
+    (D.Fase || []).filter(f => f.operasi_key === k).forEach(f => {
+      const s = toDate(f.mulai), e = toDate(f.selesai) || s;
+      out.push({ lane: LANES.includes(f.jalur) ? f.jalur : "Monitoring", kind: f.jenis === "periode" ? "bar" : "pt", label: L(f, "uraian"), s, e,
+        komp: (f.komponen || "").trim(), done: f.status === "Selesai", tbc: f.status === "Belum pasti", note: [f.sumber, f.catatan].filter(Boolean).join(" · "),
+        rag: f.status === "Selesai" ? "Abu-abu" : ragOf(f.selesai || f.mulai, false) });
+    });
+    if (!out.some(x => x.lane === "DREF" && x.kind === "bar")) {
+      const s = toDate(o.Tanggal_mulai), e = toDate(o.Tanggal_berakhir);
+      if (s && e) out.push({ lane: "DREF", kind: "bar", label: T("g_ops"), s, e, done: false, tbc: false, note: "D_Operasi", rag: "Hijau" });
+    }
+    D.Jadwal.filter(j => j.Kode_operasi === k).forEach(j => {
+      const d = toDate(j.Selesai_rencana);
+      out.push({ lane: LANES.includes(j.Jalur) ? j.Jalur : (LANE_OF_KAT[j.Fase] || "Monitoring"), kind: "pt", label: j.Uraian, s: d, e: d,
+        done: j.Done, tbc: false, note: [j.PIC_peran, j.Catatan].filter(Boolean).join(" · "), rag: j.Level_RAG || "Abu-abu" });
+    });
+    return out;
+  }
+
   function renderGantt() {
+    renderGanttLegend();
     const ops = opsFilter(D.Operasi);
     const rows = [];
     ops.forEach(o => {
-      const s = toDate(o.Tanggal_mulai), e = toDate(o.Tanggal_berakhir);
-      rows.push({ type: "ops", label: `${o.Kode_operasi}`, sub: o.Nama_operasi, s, e });
-      D.Jadwal.filter(j => j.Kode_operasi === o.Kode_operasi)
-        .sort((a, b) => (toDate(a.Mulai_rencana || a.Selesai_rencana) || 0) - (toDate(b.Mulai_rencana || b.Selesai_rencana) || 0))
-        .forEach(j => {
-          const e2 = toDate(j.Selesai_aktual) || toDate(j.Selesai_rencana);
-          const s2 = toDate(j.Mulai_rencana) || e2;
-          rows.push({ type: "task", label: j.Uraian, sub: [j.Fase, j.PIC_peran].filter(Boolean).join(" · "), s: s2, e: e2, rag: j.Level_RAG || "Abu-abu", status: j.Status });
+      const items = ganttItems(o).filter(x => !HIDE_LANES.includes(x.lane));
+      if (!items.length) return;
+      rows.push({ type: "ops", label: o.Kode_operasi, sub: L(o, "Nama_operasi") || o.Nama_operasi });
+      LANES.forEach(l => {
+        const li = items.filter(x => x.lane === l).sort((a, b) => (a.s || 9e15) - (b.s || 9e15) || (a.kind === "bar" ? -1 : 1));
+        if (!li.length) return;
+        rows.push({ type: "lane", lane: l, label: T("lane_" + l) });
+        li.filter(x => !x.komp).forEach(x => rows.push({ type: "item", ...x }));
+        const komps = [...new Set(li.filter(x => x.komp).map(x => x.komp))]
+          .sort((a, b) => a.split("›")[0].localeCompare(b.split("›")[0]) || a.length - b.length);
+        komps.forEach(k => {
+          const ki = li.filter(x => x.komp === k), ds = ki.filter(x => x.s);
+          const sub = k.includes("›");
+          rows.push({ type: "komp", lane: l, label: k, sub, s: ds.length ? new Date(Math.min(...ds.map(x => x.s))) : null, e: ds.length ? new Date(Math.max(...ds.map(x => x.e || x.s))) : null, n: ki.length });
+          ki.forEach(x => rows.push({ type: "item", ind: sub ? 2 : 1, ...x }));
         });
+      });
     });
-    const dated = rows.filter(r => r.s && r.e);
-    if (!dated.length) { $("#gantt").innerHTML = "<p style='padding:14px'>Belum ada tanggal untuk digambar.</p>"; return; }
+    const dated = rows.filter(r => r.s);
+    if (!dated.length) { $("#gantt").innerHTML = `<p style='padding:14px'>${esc(T("no_data"))}</p>`; return; }
 
     let min = new Date(Math.min(...dated.map(r => r.s), today()));
-    let max = new Date(Math.max(...dated.map(r => r.e), today()));
+    let max = new Date(Math.max(...dated.map(r => r.e || r.s), today()));
+    // Batasi rentang agar EAP 5 tahun tidak membuat semuanya gepeng: 6 bln ke belakang s.d. 12 bln ke depan
+    const lo = new Date(today()); lo.setMonth(lo.getMonth() - 6);
+    const hi = new Date(today()); hi.setMonth(hi.getMonth() + 12);
+    if (min < lo) min = lo; if (max > hi) max = hi;
     min = new Date(min.getFullYear(), min.getMonth(), 1);
     max = new Date(max.getFullYear(), max.getMonth() + 1, 1);
 
-    const LW = 320, RH = 26, TOP = 34, days = (max - min) / 864e5;
-    const PW = Math.max(700, days * 3.2);
-    const x = d => ((d - min) / 864e5) / days * PW;
+    const LW = 340, RH = 24, TOP = 34, days = (max - min) / 864e5;
+    const PW = Math.max(760, days * 3.2);
+    const x = d => Math.min(PW, Math.max(0, ((d - min) / 864e5) / days * PW));
     const H = TOP + rows.length * RH + 10;
     const trunc = (s, n) => (s = String(s || "")).length > n ? s.slice(0, n - 1) + "…" : s;
 
-    // Kolom label (tetap di kiri)
     let lab = `<svg width="${LW}" height="${H}" xmlns="http://www.w3.org/2000/svg">`;
-    // Kolom waktu (bisa digeser)
     let svg = `<svg width="${PW + 10}" height="${H}" xmlns="http://www.w3.org/2000/svg">`;
     rows.forEach((r, i) => {
       const y = TOP + i * RH;
       if (r.type === "ops") {
         lab += `<rect x="0" y="${y}" width="${LW}" height="${RH}" fill="var(--bg)"/>`;
         svg += `<rect x="0" y="${y}" width="${PW + 10}" height="${RH}" fill="var(--bg)"/>`;
+        lab += `<text class="grp" x="10" y="${y + 16}"><title>${esc(r.label)} – ${esc(r.sub || "")}</title>${esc(trunc(r.label + " " + (r.sub || ""), 46))}</text>`;
+      } else if (r.type === "lane") {
+        lab += `<rect class="L-${r.lane} lanechip" x="14" y="${y + 8}" width="8" height="8" rx="2"/><text class="lanetx" x="28" y="${y + 16}">${esc(r.label)}</text>`;
+      } else if (r.type === "komp") {
+        lab += `<text class="komptx" x="${r.sub ? 52 : 40}" y="${y + 16}">${r.sub ? "↳ " : "▸ "}${esc(trunc(r.label, 34))} <tspan class="muted">(${r.n})</tspan></text>`;
+      } else {
+        const nd = r.s ? "" : ` <tspan class="muted">(${esc(T("g_nodate"))})</tspan>`;
+        const ix = 40 + (r.ind || 0) * 12;
+        lab += `<text class="${r.done ? "donetx" : ""}" x="${ix}" y="${y + 16}"><title>${esc(r.label)}${r.note ? "\n" + esc(r.note) : ""}</title>${esc(trunc(r.label, (r.s ? 42 : 26) - (r.ind || 0) * 2))}${nd}</text>`;
       }
-      const txt = r.type === "ops" ? r.label + " " + (r.sub || "") : r.label;
-      lab += `<text class="${r.type === "ops" ? "grp" : ""}" x="${r.type === "ops" ? 10 : 22}" y="${y + 17}"><title>${esc(r.label)}${r.sub ? " – " + esc(r.sub) : ""}</title>${esc(trunc(txt, 44))}</text>`;
     });
     for (let d = new Date(min); d <= max; d.setMonth(d.getMonth() + 1)) {
       const X = x(d);
@@ -462,20 +512,36 @@
       if (d < max) svg += `<text class="muted" x="${X + 4}" y="${TOP - 14}">${d.toLocaleDateString(LOC(), { month: "short", year: "2-digit" })}</text>`;
     }
     rows.forEach((r, i) => {
-      if (!(r.s && r.e)) return;
-      const y = TOP + i * RH, x1 = x(r.s), x2 = x(r.e);
-      const tip = `<title>${esc(r.label)}\n${fmtDate(r.s)} – ${fmtDate(r.e)}${r.status ? "\n" + esc(r.status) : ""}</title>`;
-      if (r.type === "ops") svg += `<rect class="ops" x="${x1}" y="${y + 6}" width="${Math.max(2, x2 - x1)}" height="${RH - 12}" rx="3">${tip}</rect>`;
-      else if (x2 - x1 < 4) svg += `<path class="${esc(r.rag)}" d="M${x2} ${y + 5} l7 8 l-7 8 l-7 -8z">${tip}</path>`;
-      else svg += `<rect class="bar ${esc(r.rag)}" x="${x1}" y="${y + 7}" width="${x2 - x1}" height="${RH - 14}" rx="3">${tip}</rect>`;
+      if (r.type === "komp" && r.s) {
+        const y = TOP + i * RH, x1 = x(r.s), x2 = Math.max(x(r.e), x1 + 2);
+        svg += `<path class="kbr L-${r.lane}" d="M${x1} ${y + 18} v-6 h${x2 - x1} v6"><title>${esc(r.label)}\n${fmtDate(r.s)} – ${fmtDate(r.e)}</title></path>`;
+      }
+      if (r.type !== "item" || !r.s) return;
+      const y = TOP + i * RH;
+      const tip = `<title>${esc(r.label)}\n${fmtDate(r.s)}${r.e && +r.e !== +r.s ? " – " + fmtDate(r.e) : ""}${r.done ? "\n" + esc(T("Selesai")) : r.tbc ? "\n" + esc(T("g_tbc")) : ""}${r.note ? "\n" + esc(r.note) : ""}</title>`;
+      const cls = `L-${r.lane}${r.done ? " done" : ""}${r.tbc ? " tbc" : ""}${!r.done && (r.rag === "Merah" || r.rag === "Amber") && r.kind === "pt" ? " st-" + r.rag : ""}`;
+      if (r.kind === "bar" && r.e && r.e - r.s > 864e5) {
+        const x1 = x(r.s), x2 = x(r.e);
+        svg += `<rect class="gbar ${cls}" x="${x1}" y="${y + 7}" width="${Math.max(2, x2 - x1)}" height="${RH - 14}" rx="3">${tip}</rect>`;
+      } else {
+        const X = x(r.e || r.s);
+        svg += `<path class="gdm ${cls}" d="M${X} ${y + 4} l8 8 l-8 8 l-8 -8z">${tip}</path>`;
+      }
     });
-    const T = x(today());
-    svg += `<line class="today" x1="${T}" x2="${T}" y1="${TOP - 8}" y2="${H}"/></svg>`;
+    const Tx = x(today());
+    svg += `<line class="today" x1="${Tx}" x2="${Tx}" y1="${TOP - 8}" y2="${H}"/></svg>`;
     lab += `</svg>`;
     $("#gantt").innerHTML = `<div class="glab">${lab}</div><div class="gscroll">${svg}</div>`;
     const sc = $("#gantt .gscroll");
-    sc.scrollLeft = Math.max(0, T - sc.clientWidth / 3);
+    sc.scrollLeft = Math.max(0, Tx - sc.clientWidth / 3);
   }
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".lanebtn"); if (!b) return;
+    const l = b.dataset.lane;
+    HIDE_LANES = HIDE_LANES.includes(l) ? HIDE_LANES.filter(z => z !== l) : HIDE_LANES.concat(l);
+    try { localStorage.setItem("drmLaneHide", JSON.stringify(HIDE_LANES)); } catch (er) {}
+    renderGantt();
+  });
 
   /* ---------- Navigasi & event ---------- */
   function show(v) {

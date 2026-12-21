@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>DRM Dashboard – CCD Jakarta</title>
-  <link rel="stylesheet" href="css/style.css?v=20261220c">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
+  <link rel="stylesheet" href="css/style.css?v=20261221a">
 </head>
 <body>
   <header class="top">
-    <div class="brand"><b>DRM Dashboard</b><span data-i18n="sub">CCD Jakarta · sumber: Google Sheet</span></div>
+    <div class="brand"><b>DRM Dashboard</b><span data-i18n="sub">CCD Jakarta</span></div>
     <nav id="nav">
       <button data-view="ringkasan" class="on" data-i18n="nav_sum">Ringkasan</button>
       <button data-view="gantt">Gantt</button>
@@ -47,14 +48,7 @@
     </section>
 
     <section id="view-gantt" class="view">
-      <div class="legend">
-        <span><i class="sw ops"></i><span data-i18n="g_ops">Periode operasi</span></span>
-        <span><i class="sw Merah"></i><span data-i18n="Merah">Merah</span></span>
-        <span><i class="sw Amber"></i>Amber</span>
-        <span><i class="sw Hijau"></i><span data-i18n="Hijau">Hijau</span></span>
-        <span><i class="sw Abu-abu"></i><span data-i18n="g_done">Selesai / tanpa tanggal</span></span>
-        <span><i class="today-sw"></i><span data-i18n="today">Hari ini</span></span>
-      </div>
+      <div class="legend" id="gLegend"></div>
       <div id="gantt" class="gantt"></div>
     </section>
 
@@ -84,9 +78,9 @@
   <footer id="foot"></footer>
 
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
-  <script src="js/config.js?v=20261220c"></script>
-  <script src="js/app.js?v=20261220c"></script>
-  <script src="js/biweekly.js?v=20261220c"></script>
+  <script src="js/config.js?v=20261221a"></script>
+  <script src="js/app.js?v=20261221a"></script>
+  <script src="js/biweekly.js?v=20261221a"></script>
   <div id="tip" class="tip" hidden></div>
 </body>
 </html>
