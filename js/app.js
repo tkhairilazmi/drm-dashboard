@@ -31,7 +31,7 @@
   const DICT = {
     en: {
       sub: "CCD Jakarta", nav_sum: "Summary", nav_items: "All items", nav_bw: "Bi-weekly APRO", loading: "Loading data…",
-      h_prio: "My priorities", h_alert: "Needs attention (Red & Amber)", lg_red: "Red (overdue)", lg_amber: "Amber (deadline approaching)",
+      h_prio: "My priorities", h_today: "DRM situation today", h_funds: "DREF funds absorption (CHF)", funds_note: "Grey bar = PFA allocation to NS; blue = transferred; red line = latest absorption/expenditure.", no_funds: "No PFA budget data yet.", transferred: "transferred", h_alert: "Needs attention (Red & Amber)", lg_red: "Red (overdue)", lg_amber: "Amber (deadline approaching)",
       lg_hint: "Hover for details, click a bar to see the list", as_table: "Show as table", h_ops: "Operations & initiatives by portfolio",
       g_ops: "Operation period", lane_DREF: "DREF cycle (IFRC)", lane_Dana: "PFA & funds", lane_Laporan: "NS reports", lane_Lapangan: "Field activities", lane_Monitoring: "Monitoring & coordination", g_tbc: "Date not confirmed", g_nodate: "date not set", g_done: "Done / no date", today: "Today", search: "Search description, PIC, status…", gsearch: "Search anything… (typos OK)",
       Merah: "Red", Hijau: "Green", "Abu-abu": "Grey", all_ops: "All operations", all_tabs: "All tabs", all_rag: "All RAG",
@@ -50,7 +50,7 @@
     },
     id: {
       sub: "CCD Jakarta", nav_sum: "Ringkasan", nav_items: "Semua item", nav_bw: "Bi-weekly APRO", loading: "Memuat data…",
-      h_prio: "Prioritas saya", h_alert: "Perlu perhatian (Merah & Amber)", lg_red: "Merah (lewat tenggat)", lg_amber: "Amber (mendekati tenggat)",
+      h_prio: "Prioritas saya", h_today: "Situasi DRM hari ini", h_funds: "Serapan dana DREF (CHF)", funds_note: "Batang abu = alokasi PFA ke NS; biru = sudah ditransfer; garis merah = serapan/pengeluaran terakhir.", no_funds: "Belum ada data budget PFA.", transferred: "ditransfer", h_alert: "Perlu perhatian (Merah & Amber)", lg_red: "Merah (lewat tenggat)", lg_amber: "Amber (mendekati tenggat)",
       lg_hint: "Arahkan kursor untuk detail, klik batang untuk melihat daftarnya", as_table: "Tampilkan sebagai tabel", h_ops: "Operasi & inisiatif per portofolio",
       g_ops: "Periode operasi", lane_DREF: "Siklus DREF (IFRC)", lane_Dana: "Kontrak & dana PMI", lane_Laporan: "Laporan NS", lane_Lapangan: "Kegiatan lapangan", lane_Monitoring: "Monitoring & koordinasi", g_tbc: "Tanggal belum pasti", g_nodate: "tanggal belum diisi", g_done: "Selesai / tanpa tanggal", today: "Hari ini", search: "Cari uraian, PIC, status…", gsearch: "Cari apa saja… (salah ketik tetap ketemu)",
       Merah: "Merah", Hijau: "Hijau", "Abu-abu": "Abu-abu", all_ops: "Semua operasi", all_tabs: "Semua tab", all_rag: "Semua RAG",
@@ -298,6 +298,7 @@
     const alert = g.filter(r => r.Level_RAG === "Merah" || r.Level_RAG === "Amber")
       .sort((a, b) => (toDate(a.Tanggal) || 0) - (toDate(b.Tanggal) || 0));
     renderAlertChart(alert);
+    renderFunds(ops);
     $("#tblAlert").innerHTML = table(alert, ["Level_RAG", "Tanggal", "Kode_operasi", "Tab", "Jenis", "Uraian", "PIC_peran", "Status"]);
 
     const card = o => {
@@ -335,6 +336,35 @@
       SEL_OP = SEL_OP === b.dataset.op ? "" : b.dataset.op; renderRingkasan();
     }));
   }
+
+  /* ---------- Serapan dana DREF: PFA vs transfer vs serapan ---------- */
+  function renderFunds(ops) {
+    const el = $("#funds"); if (!el) return;
+    const cair = r => r.Tab === "Transfer" && /cair|disburs|selesai|completed|paid/i.test(r.Status || "");
+    const rows = ops.filter(o => toNum(o.Budget_NS) > 0).map(o => {
+      const pfa = toNum(o.Budget_NS);
+      const tr = D.Gabungan.filter(r => r.Kode_operasi === o.Kode_operasi && cair(r)).reduce((a, r) => a + (toNum(r.Nilai_CHF) || 0), 0);
+      return { o, pfa, tr, sp: o.Serapan ? o.Serapan.pct : null };
+    }).sort((a, b) => b.pfa - a.pfa);
+    if (!rows.length) { el.innerHTML = `<div class="empty">${T("no_funds")}</div>`; return; }
+    el.innerHTML = rows.map(({ o, pfa, tr, sp }) => {
+      const p = Math.max(0, Math.min(100, tr / pfa * 100));
+      return `<div class="frow" title="${esc(o.Kode_operasi)} · ${esc(o.Nama_operasi)}">
+        <div class="lab">${esc(o.Kode_operasi)}<small>${esc(o.Nama_operasi)}</small></div>
+        <div class="ftrack"><div class="ffill" style="width:${p.toFixed(1)}%"></div>${sp != null ? `<div class="fmark" style="left:calc(${Math.min(sp, 100)}% - 1px)" title="Serapan ${sp}%"></div>` : ""}</div>
+        <div class="fnum">${fmtNum(tr)} / ${fmtNum(pfa)}<small>${Math.round(p)}% ${T("transferred")}${sp != null ? ` · serapan ${sp.toLocaleString(LOC())}%` : ""}</small></div>
+      </div>`;
+    }).join("");
+  }
+
+  /* ---------- Jam 4 kota + muat ulang otomatis ---------- */
+  function tickClocks() {
+    document.querySelectorAll("#clocks [data-tz]").forEach(b => {
+      try { b.textContent = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: b.dataset.tz }); } catch (e) {}
+    });
+  }
+  tickClocks(); setInterval(tickClocks, 20000);
+  setInterval(() => { if (document.visibilityState === "visible") load(); }, 10 * 60 * 1000);
 
   /* ---------- Bar chart Perlu perhatian ---------- */
   function renderAlertChart(alert) {

@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>DRM Dashboard – CCD Jakarta</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
-  <link rel="stylesheet" href="css/style.css?v=20261224b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=20261224c">
 </head>
 <body>
   <header class="top">
@@ -26,29 +28,49 @@
       <div id="btnLang" class="langsw" title="Bahasa / Language"><button data-lang="id">ID</button><button data-lang="en">EN</button></div>
     </div>
   </header>
+  <div class="clocks" id="clocks" aria-label="Jam">
+    <span><small>Jakarta</small><b data-tz="Asia/Jakarta">--:--</b><i>WIB</i></span>
+    <span><small>Dili</small><b data-tz="Asia/Dili">--:--</b><i>UTC+9</i></span>
+    <span><small>Bandar Seri Begawan</small><b data-tz="Asia/Brunei">--:--</b><i>UTC+8</i></span>
+    <span><small>Kuala Lumpur</small><b data-tz="Asia/Kuala_Lumpur">--:--</b><i>UTC+8</i></span>
+  </div>
 
   <main>
     <p id="status" class="status">Memuat data…</p>
     <div id="portSw" class="portsw"></div>
 
     <section id="view-ringkasan" class="view on">
-      <h2 data-i18n="h_prio">Prioritas saya</h2>
-      <p id="prioUpd" class="prioupd"></p>
-      <div id="prio" class="prio"></div>
+      <div class="headrow"><h1 data-i18n="h_today">Situasi DRM hari ini</h1></div>
       <div id="kpi" class="kpi"></div>
-      <h2 data-i18n="h_alert">Perlu perhatian (Merah &amp; Amber)</h2>
-      <div class="legend">
-        <span><i class="sw Merah"></i><span data-i18n="lg_red">Merah (lewat tenggat)</span></span>
-        <span><i class="sw Amber"></i><span data-i18n="lg_amber">Amber (mendekati tenggat)</span></span>
-        <span class="hint" data-i18n="lg_hint">Arahkan kursor untuk detail, klik batang untuk melihat daftarnya</span>
+      <div class="duo">
+        <div class="panel wide">
+          <h2 data-i18n="h_alert">Perlu perhatian (Merah &amp; Amber)</h2>
+          <div class="legend">
+            <span><i class="sw Merah"></i><span data-i18n="lg_red">Merah (lewat tenggat)</span></span>
+            <span><i class="sw Amber"></i><span data-i18n="lg_amber">Amber (mendekati tenggat)</span></span>
+            <span class="hint" data-i18n="lg_hint">Arahkan kursor untuk detail, klik batang untuk melihat daftarnya</span>
+          </div>
+          <div id="chartAlert" class="hbar"></div>
+          <details class="tbltoggle"><summary data-i18n="as_table">Tampilkan sebagai tabel</summary>
+            <div class="tablewrap"><table id="tblAlert"></table></div>
+          </details>
+        </div>
+        <div class="panel side">
+          <h2 data-i18n="h_prio">Prioritas saya</h2>
+          <p id="prioUpd" class="prioupd"></p>
+          <div id="prio" class="prio"></div>
+        </div>
       </div>
-      <div id="chartAlert" class="hbar"></div>
-      <details class="tbltoggle"><summary data-i18n="as_table">Tampilkan sebagai tabel</summary>
-        <div class="tablewrap"><table id="tblAlert"></table></div>
-      </details>
-      <h2 data-i18n="h_ops">Operasi &amp; inisiatif per portofolio</h2>
-      <p class="prioupd" data-i18n="click_chip">Klik kode proyek untuk melihat detailnya; klik lagi untuk menutup.</p>
-      <div id="opsCards"></div>
+      <div class="panel" id="fundsPanel">
+        <h2 data-i18n="h_funds">Serapan dana DREF (CHF)</h2>
+        <p class="prioupd" data-i18n="funds_note">Batang abu = alokasi PFA ke NS; biru = sudah ditransfer; garis merah = serapan/pengeluaran terakhir.</p>
+        <div id="funds" class="funds"></div>
+      </div>
+      <div class="panel">
+        <h2 data-i18n="h_ops">Operasi &amp; inisiatif per portofolio</h2>
+        <p class="prioupd" data-i18n="click_chip">Klik kode proyek untuk melihat detailnya; klik lagi untuk menutup.</p>
+        <div id="opsCards"></div>
+      </div>
     </section>
 
     <section id="view-gantt" class="view">
@@ -83,9 +105,9 @@
 
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js"></script>
-  <script src="js/config.js?v=20261224b"></script>
-  <script src="js/app.js?v=20261224b"></script>
-  <script src="js/biweekly.js?v=20261224b"></script>
+  <script src="js/config.js?v=20261224c"></script>
+  <script src="js/app.js?v=20261224c"></script>
+  <script src="js/biweekly.js?v=20261224c"></script>
   <div id="tip" class="tip" hidden></div>
 </body>
 </html>

@@ -153,3 +153,34 @@ footer{padding:10px 20px 30px;font-size:12px;color:var(--ink3);text-align:center
 .dm-sw.Amber{background:transparent;border:2.5px solid var(--Amber)}.dm-sw.done{opacity:.35;background:var(--ink3)}
 .gantt .komptx{font-size:11.5px;font-weight:600;fill:var(--ink)}
 .gantt .kbr{fill:none!important;stroke-width:2}
+
+/* ===== Tampilan Opsi A (24 Des 2026) ===== */
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.clocks{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px 26px;padding:7px 20px;background:#0B2A52;color:#fff}
+.clocks span{display:flex;align-items:baseline;gap:7px}
+.clocks small{font-size:12px;color:#9FB0C8}.clocks b{font-size:17px;font-variant-numeric:tabular-nums}.clocks i{font-style:normal;font-size:11px;color:#7F93AD}
+.headrow{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.headrow h1{margin:0;font-size:24px;color:var(--acc)}
+.kpi{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.tile{border-radius:14px;padding:16px 18px;border:1px solid var(--line)}
+.tile .v{font-size:36px;font-weight:700;line-height:1.15}.tile .l{font-size:13px}
+.tile:not(.Merah):not(.Amber):not(.Hijau) .v{color:var(--acc)}
+.tile.Merah .v{color:#C4122F}.tile.Amber .v{color:#9A5B00}.tile.Hijau .v{color:#1E7A46}
+.panel{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:4px 20px 18px;margin-top:18px}
+.panel h2{margin-top:16px}
+.duo{display:flex;flex-wrap:wrap;gap:18px}
+.duo .panel{margin-top:18px}
+.duo .wide{flex:3 1 560px;min-width:0}.duo .side{flex:2 1 360px;min-width:0}
+.panel .hbar{border:0;padding:4px 0}
+.side .prio{grid-template-columns:1fr !important;max-height:560px;overflow:auto}
+.funds{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.frow{display:grid;grid-template-columns:minmax(140px,240px) 1fr minmax(150px,220px);gap:12px;align-items:center;font-size:13px}
+.frow .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}.frow .lab small{font-weight:400;color:var(--ink3);margin-left:6px}
+.ftrack{position:relative;height:18px;background:var(--line);border-radius:5px}
+.ffill{position:absolute;left:0;top:0;bottom:0;background:#2F5D9A;border-radius:5px;transform-origin:left;animation:growX 1s ease-out}
+.fmark{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ifrc-red)}
+.fnum{color:var(--ink2);font-variant-numeric:tabular-nums}.fnum small{display:block;font-size:11px;color:var(--ink3)}
+.hbar .seg{transform-origin:left;animation:growX .9s ease-out}
+@keyframes growX{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.ffill,.hbar .seg{animation:none}}
+@media (max-width:700px){.frow{grid-template-columns:1fr}.clocks{justify-content:flex-start}}
