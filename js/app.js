@@ -377,19 +377,20 @@
   let MAP = null, MAPLAYER = null;
   function renderOpsMap(by, ops) {
     const el = $("#ccMap"); if (!el) return;
-    if (typeof L === "undefined") { el.innerHTML = `<div class="empty">Peta tidak dapat dimuat.</div>`; return; }
+    const LF = window.L;
+    if (!LF || typeof LF.map !== "function") { el.innerHTML = `<div class="empty">Peta tidak dapat dimuat.</div>`; return; }
     if (!MAP) {
       el.innerHTML = "";
-      MAP = L.map(el, { zoomControl: true, attributionControl: true, scrollWheelZoom: false, worldCopyJump: false, zoomSnap: 0.25 }).fitBounds([[-11.2, 95], [6.5, 127]]);
+      MAP = LF.map(el, { zoomControl: true, attributionControl: true, scrollWheelZoom: false, worldCopyJump: false, zoomSnap: 0.25 }).fitBounds([[-11.2, 95], [6.5, 127]]);
       MAP.attributionControl.setPrefix(false);
-      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxZoom: 12, attribution: "Tiles &copy; Esri" }).addTo(MAP);
-      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 12 }).addTo(MAP);
-      L.circleMarker([-6.24, 106.80], { radius: 5, color: "#5FD4E8", fillColor: "#5FD4E8", fillOpacity: 1, weight: 1 }).addTo(MAP)
+      LF.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxZoom: 12, attribution: "Tiles &copy; Esri" }).addTo(MAP);
+      LF.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 12 }).addTo(MAP);
+      LF.circleMarker([-6.24, 106.80], { radius: 5, color: "#5FD4E8", fillColor: "#5FD4E8", fillOpacity: 1, weight: 1 }).addTo(MAP)
         .bindTooltip("HQ · IFRC CCD Jakarta", { className: "cctip", direction: "top" });
       setTimeout(() => { MAP.invalidateSize(); MAP.fitBounds([[-11.2, 95], [6.5, 127]]); }, 300);
     }
     if (MAPLAYER) MAPLAYER.remove();
-    MAPLAYER = L.layerGroup().addTo(MAP);
+    MAPLAYER = LF.layerGroup().addTo(MAP);
     const t0 = today();
     Object.entries(GEO).forEach(([k, gdef]) => {
       const o = ops.find(x => x.Kode_operasi === k); if (!o) return;
@@ -407,7 +408,7 @@
           <div><span style="color:#FF4D5A">${v.m} lewat tenggat</span> · <span style="color:#FFB21E">${v.a} mendekati</span></div>
           ${o.Langkah ? `<div class="muted">→ ${esc(o.Langkah)}</div>` : ""}</div>`;
         const r = pri === "P3" ? 5 : pri === "P2" ? 6 : 8;
-        L.circleMarker([lat, lng], { radius: r, color: col, weight: 1.5, fillColor: col, fillOpacity: pri === "P3" ? 0.35 : 0.75, className: cls === "cR" ? "ccpulse" : "" })
+        LF.circleMarker([lat, lng], { radius: r, color: col, weight: 1.5, fillColor: col, fillOpacity: pri === "P3" ? 0.35 : 0.75, className: cls === "cR" ? "ccpulse" : "" })
           .bindTooltip(html, { className: "cctip", direction: "auto", sticky: true, opacity: 1 })
           .on("click", () => { $("#fOps").value = k; render(); })
           .addTo(MAPLAYER);
