@@ -33,7 +33,7 @@
       sub: "CCD Jakarta", nav_sum: "Summary", nav_items: "All items", nav_bw: "Bi-weekly APRO", loading: "Loading data…",
       h_prio: "My priorities", h_alert: "Needs attention (Red & Amber)", lg_red: "Red (overdue)", lg_amber: "Amber (deadline approaching)",
       lg_hint: "Hover for details, click a bar to see the list", as_table: "Show as table", h_ops: "Operations & initiatives by portfolio",
-      g_ops: "Operation period", lane_DREF: "DREF cycle (IFRC)", lane_Dana: "PFA & funds", lane_Laporan: "NS reports", lane_Lapangan: "Field activities", lane_Monitoring: "Monitoring & coordination", g_tbc: "Date not confirmed", g_nodate: "date not set", g_done: "Done / no date", today: "Today", search: "Search description, PIC, status…",
+      g_ops: "Operation period", lane_DREF: "DREF cycle (IFRC)", lane_Dana: "PFA & funds", lane_Laporan: "NS reports", lane_Lapangan: "Field activities", lane_Monitoring: "Monitoring & coordination", g_tbc: "Date not confirmed", g_nodate: "date not set", g_done: "Done / no date", today: "Today", search: "Search description, PIC, status…", gsearch: "Search anything… (typos OK)",
       Merah: "Red", Hijau: "Green", "Abu-abu": "Grey", all_ops: "All operations", all_tabs: "All tabs", all_rag: "All RAG",
       "Hari ini": "Today", "Minggu ini": "This week", "Bulan ini": "This month", none: "None.",
       k_active: "Active operations", k_red: "Red (overdue)", k_amber: "Amber (≤ threshold days)", k_green: "Green", k_total: "Total items",
@@ -52,7 +52,7 @@
       sub: "CCD Jakarta", nav_sum: "Ringkasan", nav_items: "Semua item", nav_bw: "Bi-weekly APRO", loading: "Memuat data…",
       h_prio: "Prioritas saya", h_alert: "Perlu perhatian (Merah & Amber)", lg_red: "Merah (lewat tenggat)", lg_amber: "Amber (mendekati tenggat)",
       lg_hint: "Arahkan kursor untuk detail, klik batang untuk melihat daftarnya", as_table: "Tampilkan sebagai tabel", h_ops: "Operasi & inisiatif per portofolio",
-      g_ops: "Periode operasi", lane_DREF: "Siklus DREF (IFRC)", lane_Dana: "Kontrak & dana PMI", lane_Laporan: "Laporan NS", lane_Lapangan: "Kegiatan lapangan", lane_Monitoring: "Monitoring & koordinasi", g_tbc: "Tanggal belum pasti", g_nodate: "tanggal belum diisi", g_done: "Selesai / tanpa tanggal", today: "Hari ini", search: "Cari uraian, PIC, status…",
+      g_ops: "Periode operasi", lane_DREF: "Siklus DREF (IFRC)", lane_Dana: "Kontrak & dana PMI", lane_Laporan: "Laporan NS", lane_Lapangan: "Kegiatan lapangan", lane_Monitoring: "Monitoring & koordinasi", g_tbc: "Tanggal belum pasti", g_nodate: "tanggal belum diisi", g_done: "Selesai / tanpa tanggal", today: "Hari ini", search: "Cari uraian, PIC, status…", gsearch: "Cari apa saja… (salah ketik tetap ketemu)",
       Merah: "Merah", Hijau: "Hijau", "Abu-abu": "Abu-abu", all_ops: "Semua operasi", all_tabs: "Semua tab", all_rag: "Semua RAG",
       "Hari ini": "Hari ini", "Minggu ini": "Minggu ini", "Bulan ini": "Bulan ini", none: "Tidak ada.",
       k_active: "Operasi aktif", k_red: "Merah (lewat tenggat)", k_amber: "Amber (≤ ambang hari)", k_green: "Hijau", k_total: "Total item",
@@ -396,13 +396,44 @@
       <tbody>${rows.map(r => `<tr>${cols.map(c => cell(c, r[c])).join("")}</tr>`).join("")}</tbody>`;
   }
 
-  let sortCol = "Tanggal", sortAsc = true;
+  let sortCol = "Tanggal", sortAsc = true, userSorted = false;
+  /* ---------- Pencarian fleksibel (toleran salah ketik + padanan ID/EN) ---------- */
+  const ALIAS = {
+    gempa: ["earthquake", "EQ", "MDRID029"], flores: ["MDRID029", "NTT"], ntt: ["Flores", "MDRID029"],
+    kekeringan: ["drought", "El Nino"], drought: ["kekeringan"], "el nino": ["drought", "ELNINO"],
+    banjir: ["flood"], flood: ["banjir"], siklon: ["cyclone", "Senyar", "MDRID028"], senyar: ["MDRID028", "Sumatera"],
+    sumatera: ["Senyar", "MDRID028"], aceh: ["Senyar", "MDRID028"], timor: ["MDRTL", "CVTL"], cvtl: ["Timor-Leste", "MDRTL"],
+    laporan: ["report"], report: ["laporan"], transfer: ["dana", "fund"], dana: ["fund", "transfer"],
+    tenggat: ["deadline"], deadline: ["tenggat"], asuransi: ["insurance"], pengadaan: ["procurement"],
+    relawan: ["volunteer"], tunai: ["cash", "CVA", "MPCA"], cash: ["tunai", "CVA"], hunian: ["shelter"], shelter: ["hunian", "rumah"],
+    rumah: ["shelter", "house"], air: ["water", "WASH"], kesehatan: ["health"], anggaran: ["budget"], budget: ["anggaran"],
+    rapat: ["meeting"], keuangan: ["finance"], persetujuan: ["approval"], approval: ["persetujuan"], pelatihan: ["training"], malaysia: ["MRCS", "MDRMY"]
+  };
+  let ALIAS_FUSE = null;
+  function fuzzyFilter(rows, q) {
+    const words = q.toLowerCase().split(/\s+/).filter(w => w.length > 1);
+    if (!words.length) return rows;
+    if (typeof Fuse === "undefined") return rows.filter(r => { const t = Object.values(r).join(" ").toLowerCase(); return words.every(w => t.includes(w)); });
+    const fuse = new Fuse(rows, {
+      keys: [{ name: "Uraian", weight: 3 }, { name: "Nama_operasi", weight: 2 }, { name: "Kode_operasi", weight: 2 }, "PIC_peran", "Status", "Jenis", "Tab", "ID"],
+      threshold: 0.4, ignoreLocation: true, minMatchCharLength: 2, includeScore: true
+    });
+    ALIAS_FUSE ||= new Fuse(Object.keys(ALIAS), { threshold: 0.3 });
+    const per = words.map(w => {
+      const terms = new Set([w]);
+      ALIAS_FUSE.search(w).slice(0, 1).forEach(h => ALIAS[h.item].forEach(a => terms.add(a)));
+      const m = new Map();
+      terms.forEach(t => fuse.search(t).forEach(r => { const s = m.get(r.item); if (s === undefined || r.score < s) m.set(r.item, r.score); }));
+      return m;
+    });
+    const all = new Set(); per.forEach(m => m.forEach((v, k) => all.add(k)));
+    return [...all].map(it => [it, per.reduce((a, m) => a + (m.has(it) ? m.get(it) : 1), 0) / per.length])
+      .filter(x => x[1] <= 0.25).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+  }
   function renderItems() {
-    const t = $("#fTab").value, rg = $("#fRag").value, q = $("#fCari").value.toLowerCase();
-    let rows = opsFilter(D.Gabungan).filter(r =>
-      (!t || r.Tab === t) && (!rg || r.Level_RAG === rg) &&
-      (!q || Object.values(r).join(" ").toLowerCase().includes(q)));
-    rows.sort((a, b) => {
+    const t = $("#fTab").value, rg = $("#fRag").value, q = $("#fCari").value.trim();
+    let rows = fuzzyFilter(opsFilter(D.Gabungan).filter(r => (!t || r.Tab === t) && (!rg || r.Level_RAG === rg)), q);
+    if (!q || userSorted) rows.sort((a, b) => {
       let x = a[sortCol] || "", y = b[sortCol] || "";
       if (sortCol === "Tanggal") { x = toDate(x) || new Date(8.64e15); y = toDate(y) || new Date(8.64e15); }
       if (sortCol === "Nilai_CHF") { x = toNum(x) ?? -Infinity; y = toNum(y) ?? -Infinity; }
@@ -412,7 +443,7 @@
   }
   $("#tblItem").addEventListener("click", e => {
     const c = e.target.closest("th")?.dataset.col; if (!c) return;
-    sortAsc = c === sortCol ? !sortAsc : true; sortCol = c; renderItems();
+    sortAsc = c === sortCol ? !sortAsc : true; sortCol = c; userSorted = true; renderItems();
   });
 
   /* ---------- Gantt (SVG) ---------- */
@@ -562,7 +593,16 @@
     try { localStorage.setItem("drmPort", PORT); } catch (er) {}
     $("#fOps").value = ""; fillOpsFilter(); render();
   });
-  $("#fCari").addEventListener("input", renderItems);
+  $("#fCari").addEventListener("input", () => { userSorted = false; const g = $("#gCari"); if (g) g.value = $("#fCari").value; renderItems(); });
+  let gT = null;
+  $("#gCari")?.addEventListener("input", e => {
+    clearTimeout(gT);
+    gT = setTimeout(() => {
+      $("#fCari").value = e.target.value; userSorted = false;
+      if (e.target.value.trim() && !$("#view-item").classList.contains("on")) { history.replaceState(null, "", "#item"); show("item"); }
+      renderItems();
+    }, 250);
+  });
   $("#btnReload").addEventListener("click", load);
   $("#btnLang").addEventListener("click", e => {
     const want = e.target.dataset && e.target.dataset.lang;

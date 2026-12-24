@@ -16,6 +16,7 @@ nav button.on{background:var(--ifrc-red);color:#fff}nav button:hover:not(.on){ba
 .tools{margin-left:auto;display:flex;gap:8px}
 select,input,.tools button{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--axis);border-radius:8px;background:var(--s1);color:var(--ink)}
 .tools button{cursor:pointer;min-width:34px}
+.gsearch{width:260px;max-width:40vw}
 main{padding:16px 20px 40px;max-width:1400px;margin:0 auto}
 h2{font-size:15px;margin:26px 0 10px;color:var(--acc);padding-left:8px;border-left:3px solid var(--ifrc-red)}
 .status{color:var(--ink2);font-size:13px;margin:0 0 10px}.status.err{color:var(--Merah)}

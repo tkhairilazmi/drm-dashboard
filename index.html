@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>DRM Dashboard – CCD Jakarta</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
-  <link rel="stylesheet" href="css/style.css?v=20261224a">
+  <link rel="stylesheet" href="css/style.css?v=20261224b">
 </head>
 <body>
   <header class="top">
@@ -20,6 +20,7 @@
       <button data-view="biweekly" data-i18n="nav_bw">Bi-weekly APRO</button>
     </nav>
     <div class="tools">
+      <input id="gCari" class="gsearch" type="search" placeholder="Cari apa saja… (salah ketik tetap ketemu)" data-i18n-ph="gsearch" aria-label="Cari">
       <select id="fOps"><option value="">Semua operasi</option></select>
       <button id="btnReload" title="Muat ulang data">↻</button>
       <div id="btnLang" class="langsw" title="Bahasa / Language"><button data-lang="id">ID</button><button data-lang="en">EN</button></div>
@@ -81,9 +82,10 @@
   <footer id="foot"></footer>
 
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
-  <script src="js/config.js?v=20261221a"></script>
-  <script src="js/app.js?v=20261221a"></script>
-  <script src="js/biweekly.js?v=20261221a"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js"></script>
+  <script src="js/config.js?v=20261224b"></script>
+  <script src="js/app.js?v=20261224b"></script>
+  <script src="js/biweekly.js?v=20261224b"></script>
   <div id="tip" class="tip" hidden></div>
 </body>
 </html>
