@@ -299,6 +299,7 @@
       .sort((a, b) => (toDate(a.Tanggal) || 0) - (toDate(b.Tanggal) || 0));
     renderAlertChart(alert);
     renderFunds(ops);
+    renderCommand(g, ops);
     $("#tblAlert").innerHTML = table(alert, ["Level_RAG", "Tanggal", "Kode_operasi", "Tab", "Jenis", "Uraian", "PIC_peran", "Status"]);
 
     const card = o => {
@@ -355,6 +356,59 @@
         <div class="fnum">${fmtNum(tr)} / ${fmtNum(pfa)}<small>${Math.round(p)}% ${T("transferred")}${sp != null ? ` · serapan ${sp.toLocaleString(LOC())}%` : ""}</small></div>
       </div>`;
     }).join("");
+  }
+
+  /* ---------- Command center: status operasi, peta, alert feed ---------- */
+  // Posisi skematis (bukan peta presisi) per lokasi operasi
+  const CC_PLACES = {
+    MDRID028: { x: 70, y: 85, lab: "ACEH · SUMATERA" }, MDRID027: { x: 70, y: 85, lab: "ACEH · SUMATERA" },
+    MDRID029: { x: 390, y: 236, lab: "FLORES · NTT" }, MDRID030: { x: 300, y: 170, lab: "SULAWESI / NTT" },
+    MDRTL001: { x: 470, y: 244, lab: "DILI · TL" }, MDRTL004: { x: 470, y: 244, lab: "DILI · TL" },
+    MDRMY013: { x: 420, y: 118, lab: "SANDAKAN" }, P50044: { x: 360, y: 100, lab: "BRUNEI" }
+  };
+  function ccLevel(m, a, o) {
+    if (/selesai|ended|closed/i.test(o && o.Status_operasi || "")) return ["CLOSING", "cA"];
+    if (m >= 5) return ["CRITICAL", "cR"];
+    if (m > 0 || a > 0) return ["ELEVATED", "cA"];
+    return ["ON TRACK", "cG"];
+  }
+  function renderCommand(g, ops) {
+    const by = {};
+    g.forEach(r => { if (r.Level_RAG !== "Merah" && r.Level_RAG !== "Amber") return; const k = r.Kode_operasi || "–"; (by[k] ||= { m: 0, a: 0 })[r.Level_RAG === "Merah" ? "m" : "a"]++; });
+    const opOf = k => ops.find(o => o.Kode_operasi === k);
+    const rows = Object.entries(by).filter(([k]) => opOf(k)).sort((x, y) => y[1].m - x[1].m || (y[1].m + y[1].a) - (x[1].m + x[1].a)).slice(0, 8);
+    const mx = Math.max(1, ...rows.map(([, v]) => v.m + v.a));
+    $("#ccStatus").innerHTML = rows.map(([k, v]) => {
+      const o = opOf(k), [lv, cls] = ccLevel(v.m, v.a, o);
+      return `<div class="ccrow" data-op="${esc(k)}" title="${esc(o.Nama_operasi)} · ${v.m} lewat, ${v.a} mendekati"><div class="cctop"><span><b class="mono">${esc(k)}</b> ${esc(o.Nama_operasi)}</span><span class="mono ${cls}">${lv}</span></div>
+        <div class="ccbar"><i class="r" style="width:${v.m / mx * 100}%"></i><i class="a" style="width:${v.a / mx * 100}%"></i></div></div>`;
+    }).join("") || `<div class="empty">${T("no_alert")}</div>`;
+    $("#ccStatus").querySelectorAll(".ccrow").forEach(r => r.addEventListener("click", () => { $("#fOps").value = r.dataset.op; render(); }));
+
+    const pts = {};
+    ops.forEach(o => { const p = CC_PLACES[o.Kode_operasi]; if (!p) return; const v = by[o.Kode_operasi] || { m: 0, a: 0 }; const key = p.lab;
+      const q = pts[key] ||= { ...p, codes: [], m: 0, a: 0 }; q.codes.push(o.Kode_operasi); q.m += v.m; q.a += v.a; });
+    const dot = q => { const [, cls] = ccLevel(q.m, q.a); const col = cls === "cR" ? "#FF4D5A" : cls === "cA" ? "#FFB21E" : "#3DDC84";
+      const lx = q.x > 430 ? q.x - 12 : q.x + 16, anc = q.x > 430 ? "end" : "start";
+      return `<g><circle cx="${q.x}" cy="${q.y}" r="${cls === "cR" ? 20 : 16}" fill="none" stroke="${col}" stroke-width="1.5" opacity=".6"${cls === "cR" ? ' class="ccpulse"' : ""}></circle><circle cx="${q.x}" cy="${q.y}" r="6.5" fill="${col}"></circle>
+        <text x="${lx}" y="${q.y - 4}" text-anchor="${anc}" fill="${col}" class="mono" font-size="12">${esc(q.lab)}</text>
+        <text x="${lx}" y="${q.y + 12}" text-anchor="${anc}" fill="#7F93AD" class="mono" font-size="11">${esc(q.codes.join(" / "))}${q.m ? ` · ${q.m} overdue` : ""}</text></g>`; };
+    $("#ccMap").innerHTML = `<svg viewBox="0 0 600 300" role="img" aria-label="Peta skematis lokasi operasi">
+      <path d="M60 75 L150 170 M180 205 L450 240 M260 95 L320 45 M300 115 L325 145 M395 105 L435 140 M500 150 L565 165" stroke="#1E3550" stroke-width="10" stroke-linecap="round" fill="none"></path>
+      <circle cx="200" cy="208" r="5" fill="#5FD4E8"></circle><text x="196" y="196" fill="#5FD4E8" class="mono" font-size="12">HQ JAKARTA</text>
+      ${Object.values(pts).map(dot).join("")}</svg>`;
+
+    const isDone = p => p.selesai === "Ya" || /^(Completed|Cancelled)$/i.test(p.status || "");
+    const t0 = today();
+    const feed = D.Prioritas.filter(p => !isDone(p) && inPort(p.operasi_key)).map(p => ({ p, d: toDate(p.tenggat) }))
+      .sort((x, y) => (x.p.prioritas || "P9").localeCompare(y.p.prioritas || "P9") || ((x.d || 8.64e15) - (y.d || 8.64e15))).slice(0, 7);
+    const MON = ["JAN","FEB","MAR","APR","MEI","JUN","JUL","AGU","SEP","OKT","NOV","DES"];
+    $("#ccFeed").innerHTML = feed.map(({ p, d }) => {
+      const n = d ? Math.round((d - t0) / 864e5) : null;
+      const cls = n != null && n < 0 ? "fR" : n != null && n <= 7 ? "fA" : "fB";
+      const tag = n == null ? "OPEN" : n < 0 ? "OVERDUE" : n === 0 ? "TODAY" : "T-" + n;
+      return `<div class="ccf ${cls}"><div class="mono">${esc(p.prioritas || "")} · ${tag}${d ? ` · ${d.getDate()} ${MON[d.getMonth()]}` : ""} · ${esc(p.operasi_key || "")}</div><div>${esc(L(p, "tugas"))}</div></div>`;
+    }).join("") || `<div class="empty">${T("none")}</div>`;
   }
 
   /* ---------- Jam 4 kota + muat ulang otomatis ---------- */

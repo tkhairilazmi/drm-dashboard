@@ -6,8 +6,8 @@
   <title>DRM Dashboard – CCD Jakarta</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261224c">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=20261224d">
 </head>
 <body>
   <header class="top">
@@ -42,6 +42,11 @@
     <section id="view-ringkasan" class="view on">
       <div class="headrow"><h1 data-i18n="h_today">Situasi DRM hari ini</h1></div>
       <div id="kpi" class="kpi"></div>
+      <div class="cc3">
+        <div class="ccp"><h3 class="cch">// OPERATION STATUS</h3><div id="ccStatus"></div></div>
+        <div class="ccp"><h3 class="cch">// AREA OF OPERATIONS</h3><div id="ccMap"></div></div>
+        <div class="ccp"><h3 class="cch">// ALERT FEED</h3><div id="ccFeed"></div></div>
+      </div>
       <div class="duo">
         <div class="panel wide">
           <h2 data-i18n="h_alert">Perlu perhatian (Merah &amp; Amber)</h2>
@@ -105,9 +110,9 @@
 
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js"></script>
-  <script src="js/config.js?v=20261224c"></script>
-  <script src="js/app.js?v=20261224c"></script>
-  <script src="js/biweekly.js?v=20261224c"></script>
+  <script src="js/config.js?v=20261224d"></script>
+  <script src="js/app.js?v=20261224d"></script>
+  <script src="js/biweekly.js?v=20261224d"></script>
   <div id="tip" class="tip" hidden></div>
 </body>
 </html>
