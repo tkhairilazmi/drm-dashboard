@@ -358,13 +358,70 @@
     }).join("");
   }
 
+  /* ---------- Peta operasi (Leaflet) ---------- */
+  // Lokasi target per operasi (titik tengah provinsi/kabupaten/munisipalitas, perkiraan)
+  const GEO = {
+    MDRID028: { judul: "Siklon Senyar – Sumatera", pts: [["Aceh", 4.6, 96.8], ["Sumatera Utara", 2.4, 99.1], ["Sumatera Barat", -0.8, 100.5]] },
+    MDRID029: { judul: "Gempa Flores – NTT", pts: [["Manggarai Barat", -8.60, 119.95], ["Manggarai", -8.62, 120.45], ["Manggarai Timur", -8.62, 120.78], ["Ngada", -8.82, 120.98], ["Nagekeo", -8.68, 121.28], ["Ende", -8.80, 121.65], ["Sikka", -8.65, 122.25]] },
+    MDRID030: { judul: "Kekeringan Indonesia (20 provinsi)", pts: [
+      ["Jawa Tengah", -7.25, 110.2, "P1"], ["Jawa Barat", -6.95, 107.6, "P1"], ["Jawa Timur", -7.65, 112.6, "P1"], ["Sulawesi Selatan", -4.0, 120.0, "P1"],
+      ["Sulawesi Barat", -2.6, 119.3, "P1"], ["Banten", -6.45, 106.1, "P1"], ["NTB", -8.65, 117.4, "P1"], ["NTT (Timor/Sumba)", -9.9, 120.4, "P1"],
+      ["Bali", -8.4, 115.2, "P1"], ["Kalimantan Barat", -0.1, 110.5, "P1"], ["Kalimantan Tengah", -1.7, 113.4, "P1"],
+      ["DI Yogyakarta", -7.85, 110.4, "P2"], ["Lampung", -4.9, 105.1, "P2"], ["Jambi", -1.65, 103.5, "P2"], ["Bangka Belitung", -2.5, 106.4, "P2"],
+      ["Kalimantan Selatan", -3.0, 115.3, "P2"], ["Gorontalo", 0.65, 122.4, "P2"],
+      ["Kalimantan Timur", 0.6, 116.4, "P3"], ["Kalimantan Utara", 3.0, 116.2, "P3"], ["Sulawesi Utara", 1.2, 124.8, "P3"]] },
+    MDRTL001: { judul: "sEAP Banjir Timor-Leste", pts: [["Manatuto", -8.55, 126.0], ["Viqueque", -8.85, 126.4], ["Manufahi", -9.0, 125.7], ["Covalima", -9.3, 125.25], ["Oecusse", -9.3, 124.3]] },
+    MDRTL004: { judul: "Kekeringan Timor-Leste (perbatasan)", pts: [["Bobonaro (perbatasan, perlu konfirmasi)", -9.05, 125.3]] },
+    MDRMY013: { judul: "Kebakaran Sandakan – Sabah", pts: [["Sandakan", 5.84, 118.1]] }
+  };
+  let MAP = null, MAPLAYER = null;
+  function renderOpsMap(by, ops) {
+    const el = $("#ccMap"); if (!el) return;
+    if (typeof L === "undefined") { el.innerHTML = `<div class="empty">Peta tidak dapat dimuat.</div>`; return; }
+    if (!MAP) {
+      el.innerHTML = "";
+      MAP = L.map(el, { zoomControl: true, attributionControl: true, scrollWheelZoom: false, worldCopyJump: false, zoomSnap: 0.25 }).fitBounds([[-11.2, 95], [6.5, 127]]);
+      MAP.attributionControl.setPrefix(false);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxZoom: 12, attribution: "Tiles &copy; Esri" }).addTo(MAP);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 12 }).addTo(MAP);
+      L.circleMarker([-6.24, 106.80], { radius: 5, color: "#5FD4E8", fillColor: "#5FD4E8", fillOpacity: 1, weight: 1 }).addTo(MAP)
+        .bindTooltip("HQ · IFRC CCD Jakarta", { className: "cctip", direction: "top" });
+      setTimeout(() => { MAP.invalidateSize(); MAP.fitBounds([[-11.2, 95], [6.5, 127]]); }, 300);
+    }
+    if (MAPLAYER) MAPLAYER.remove();
+    MAPLAYER = L.layerGroup().addTo(MAP);
+    const t0 = today();
+    Object.entries(GEO).forEach(([k, gdef]) => {
+      const o = ops.find(x => x.Kode_operasi === k); if (!o) return;
+      const v = by[k] || { m: 0, a: 0 }, [lv, cls] = ccLevel(v.m, v.a, o);
+      const col = cls === "cR" ? "#FF4D5A" : cls === "cA" ? "#FFB21E" : "#3DDC84";
+      const pfa = toNum(o.Budget_NS), tot = toNum(o.Budget_CHF);
+      const cair = D.Gabungan.filter(r => r.Kode_operasi === k && r.Tab === "Transfer" && /cair|disburs|selesai|completed|paid/i.test(r.Status || "")).reduce((s2, r) => s2 + (toNum(r.Nilai_CHF) || 0), 0);
+      const end = toDate(o.Tanggal_berakhir), sisa = end ? Math.round((end - t0) / 864e5) : null;
+      gdef.pts.forEach(([nm, lat, lng, pri]) => {
+        const html = `<div class="cctt"><div class="mono" style="color:${col}">${esc(k)} · ${lv}</div><b>${esc(o.Nama_operasi || gdef.judul)}</b>
+          <div>${esc(nm)}${pri ? ` · prioritas ${pri}` : ""}</div>
+          <div class="muted">${esc(o.Mekanisme || "")} · ${fmtDate(toDate(o.Tanggal_mulai))} – ${fmtDate(end)}${sisa != null ? (sisa >= 0 ? ` · sisa ${sisa} hari` : " · selesai") : ""}</div>
+          ${tot ? `<div>Budget CHF ${fmtNum(tot)}${pfa ? ` · PFA ${fmtNum(pfa)}` : ""}</div>` : ""}
+          ${pfa ? `<div>Ditransfer CHF ${fmtNum(cair)} (${Math.round(cair / pfa * 100)}%)${o.Serapan ? ` · serapan ${o.Serapan.pct.toLocaleString(LOC())}%` : ""}</div>` : ""}
+          <div><span style="color:#FF4D5A">${v.m} lewat tenggat</span> · <span style="color:#FFB21E">${v.a} mendekati</span></div>
+          ${o.Langkah ? `<div class="muted">→ ${esc(o.Langkah)}</div>` : ""}</div>`;
+        const r = pri === "P3" ? 5 : pri === "P2" ? 6 : 8;
+        L.circleMarker([lat, lng], { radius: r, color: col, weight: 1.5, fillColor: col, fillOpacity: pri === "P3" ? 0.35 : 0.75, className: cls === "cR" ? "ccpulse" : "" })
+          .bindTooltip(html, { className: "cctip", direction: "auto", sticky: true, opacity: 1 })
+          .on("click", () => { $("#fOps").value = k; render(); })
+          .addTo(MAPLAYER);
+      });
+    });
+  }
+
   /* ---------- Command center: status operasi, peta, alert feed ---------- */
   // Posisi skematis (bukan peta presisi) per lokasi operasi
   const CC_PLACES = {
-    MDRID028: { x: 70, y: 85, lab: "ACEH · SUMATERA" }, MDRID027: { x: 70, y: 85, lab: "ACEH · SUMATERA" },
-    MDRID029: { x: 390, y: 236, lab: "FLORES · NTT" }, MDRID030: { x: 300, y: 170, lab: "SULAWESI / NTT" },
-    MDRTL001: { x: 470, y: 244, lab: "DILI · TL" }, MDRTL004: { x: 470, y: 244, lab: "DILI · TL" },
-    MDRMY013: { x: 420, y: 118, lab: "SANDAKAN" }, P50044: { x: 360, y: 100, lab: "BRUNEI" }
+    MDRID028: { x: 70, y: 85, lab: "ACEH · SUMATERA", lx: 16, ly: -2, an: "start" }, MDRID027: { x: 70, y: 85, lab: "ACEH · SUMATERA", lx: 16, ly: -2, an: "start" },
+    MDRID029: { x: 380, y: 236, lab: "FLORES · NTT", lx: 0, ly: 34, an: "middle" }, MDRID030: { x: 300, y: 170, lab: "SULAWESI / NTT", lx: 16, ly: -2, an: "start" },
+    MDRTL001: { x: 470, y: 244, lab: "DILI · TL", lx: 14, ly: -2, an: "start" }, MDRTL004: { x: 470, y: 244, lab: "DILI · TL", lx: 14, ly: -2, an: "start" },
+    MDRMY013: { x: 430, y: 118, lab: "SANDAKAN", lx: 14, ly: -2, an: "start" }, P50044: { x: 350, y: 92, lab: "BRUNEI", lx: -14, ly: -2, an: "end" }
   };
   function ccLevel(m, a, o) {
     if (/selesai|ended|closed/i.test(o && o.Status_operasi || "")) return ["CLOSING", "cA"];
@@ -385,18 +442,7 @@
     }).join("") || `<div class="empty">${T("no_alert")}</div>`;
     $("#ccStatus").querySelectorAll(".ccrow").forEach(r => r.addEventListener("click", () => { $("#fOps").value = r.dataset.op; render(); }));
 
-    const pts = {};
-    ops.forEach(o => { const p = CC_PLACES[o.Kode_operasi]; if (!p) return; const v = by[o.Kode_operasi] || { m: 0, a: 0 }; const key = p.lab;
-      const q = pts[key] ||= { ...p, codes: [], m: 0, a: 0 }; q.codes.push(o.Kode_operasi); q.m += v.m; q.a += v.a; });
-    const dot = q => { const [, cls] = ccLevel(q.m, q.a); const col = cls === "cR" ? "#FF4D5A" : cls === "cA" ? "#FFB21E" : "#3DDC84";
-      const lx = q.x > 430 ? q.x - 12 : q.x + 16, anc = q.x > 430 ? "end" : "start";
-      return `<g><circle cx="${q.x}" cy="${q.y}" r="${cls === "cR" ? 20 : 16}" fill="none" stroke="${col}" stroke-width="1.5" opacity=".6"${cls === "cR" ? ' class="ccpulse"' : ""}></circle><circle cx="${q.x}" cy="${q.y}" r="6.5" fill="${col}"></circle>
-        <text x="${lx}" y="${q.y - 4}" text-anchor="${anc}" fill="${col}" class="mono" font-size="12">${esc(q.lab)}</text>
-        <text x="${lx}" y="${q.y + 12}" text-anchor="${anc}" fill="#7F93AD" class="mono" font-size="11">${esc(q.codes.join(" / "))}${q.m ? ` · ${q.m} overdue` : ""}</text></g>`; };
-    $("#ccMap").innerHTML = `<svg viewBox="0 0 600 300" role="img" aria-label="Peta skematis lokasi operasi">
-      <path d="M60 75 L150 170 M180 205 L450 240 M260 95 L320 45 M300 115 L325 145 M395 105 L435 140 M500 150 L565 165" stroke="#1E3550" stroke-width="10" stroke-linecap="round" fill="none"></path>
-      <circle cx="200" cy="208" r="5" fill="#5FD4E8"></circle><text x="196" y="196" fill="#5FD4E8" class="mono" font-size="12">HQ JAKARTA</text>
-      ${Object.values(pts).map(dot).join("")}</svg>`;
+    renderOpsMap(by, ops);
 
     const isDone = p => p.selesai === "Ya" || /^(Completed|Cancelled)$/i.test(p.status || "");
     const t0 = today();

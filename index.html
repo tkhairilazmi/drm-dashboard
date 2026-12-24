@@ -7,7 +7,8 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261224d">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/style.css?v=20261224g">
 </head>
 <body>
   <header class="top">
@@ -44,7 +45,7 @@
       <div id="kpi" class="kpi"></div>
       <div class="cc3">
         <div class="ccp"><h3 class="cch">// OPERATION STATUS</h3><div id="ccStatus"></div></div>
-        <div class="ccp"><h3 class="cch">// AREA OF OPERATIONS</h3><div id="ccMap"></div></div>
+        <div class="ccp"><h3 class="cch">// AREA OF OPERATIONS <span class="cchint">arahkan kursor ke titik untuk info proyek</span></h3><div id="ccMap" class="ccmap"></div></div>
         <div class="ccp"><h3 class="cch">// ALERT FEED</h3><div id="ccFeed"></div></div>
       </div>
       <div class="duo">
@@ -109,10 +110,11 @@
   <footer id="foot"></footer>
 
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js"></script>
-  <script src="js/config.js?v=20261224d"></script>
-  <script src="js/app.js?v=20261224d"></script>
-  <script src="js/biweekly.js?v=20261224d"></script>
+  <script src="js/config.js?v=20261224g"></script>
+  <script src="js/app.js?v=20261224g"></script>
+  <script src="js/biweekly.js?v=20261224g"></script>
   <div id="tip" class="tip" hidden></div>
 </body>
 </html>
